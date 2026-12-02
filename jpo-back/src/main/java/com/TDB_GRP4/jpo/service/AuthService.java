@@ -1,0 +1,42 @@
+package com.TDB_GRP4.jpo.service;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.TDB_GRP4.jpo.dto.LoginRequest;
+import com.TDB_GRP4.jpo.dto.LoginResponse;
+import com.TDB_GRP4.jpo.exception.IdentifiantsInvalidesException;
+import com.TDB_GRP4.jpo.modele.Admin;
+import com.TDB_GRP4.jpo.modele.Personne;
+import com.TDB_GRP4.jpo.repository.PersonneRepository;
+
+@Service
+public class AuthService {
+
+    private final PersonneRepository personneRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public AuthService(PersonneRepository personneRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.personneRepository = personneRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
+
+    /**
+     * Vérifie l'email et le mot de passe puis renvoie un token.
+     * Même message d'erreur si l'email est inconnu ou si le mot de passe est faux,
+     * pour ne pas révéler quels emails ont un compte.
+     */
+    public LoginResponse connecter(LoginRequest req) {
+        Personne personne = personneRepository.findByEmailIgnoreCase(req.getEmail().trim())
+                .filter(p -> passwordEncoder.matches(req.getPassword(), p.getPassword()))
+                .orElseThrow(IdentifiantsInvalidesException::new);
+        String role = roleDe(personne);
+        return new LoginResponse(jwtService.genererToken(personne.getEmail(), role), role);
+    }
+
+    public static String roleDe(Personne personne) {
+        return personne instanceof Admin ? "ADMIN" : "PARTICIPANT";
+    }
+}
