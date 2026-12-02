@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Retour {
@@ -15,6 +16,13 @@ public class Retour {
     private String contenu;
     private LocalDateTime date;
 
+    @ManyToOne
+    private Participant participant;
+
+    /** Constructeur vide obligatoire pour JPA. */
+    protected Retour() {
+    }
+
     public Retour(Long id, String contenu, LocalDateTime date) {
         this.id = id;
         this.contenu = contenu;
@@ -22,10 +30,38 @@ public class Retour {
     }
 
     public void modifier(String contenu) {
-        System.out.println("Retour modifié avec succès");
+        this.contenu = contenu;
     }
 
     public void supprimer() {
         System.out.println("Retour supprimé avec succès");
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getContenu() {
+        return contenu;
+    }
+
+    public void setContenu(String contenu) {
+        this.contenu = contenu;
+    }
+
+    public LocalDateTime getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDateTime date) {
+        this.date = date;
+    }
+
+    public Participant getParticipant() {
+        return participant;
+    }
+
+    public void setParticipant(Participant participant) {
+        this.participant = participant;
     }
 }

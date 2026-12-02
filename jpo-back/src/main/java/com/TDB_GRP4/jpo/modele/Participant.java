@@ -1,6 +1,11 @@
 package com.TDB_GRP4.jpo.modele;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Participant extends Personne {
@@ -10,8 +15,15 @@ public class Participant extends Personne {
     private Boolean present;
     private Boolean verifier;
 
+    @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Inscription> inscriptions = new ArrayList<>();
+
+    /** Constructeur vide obligatoire pour JPA. */
+    protected Participant() {
+    }
+
     public Participant(String username, String password, String email, String nom, String prenom, String raison, Boolean present, Boolean verifier) {
-        super (username, password, email);
+        super(username, password, email);
         this.nom = nom;
         this.prenom = prenom;
         this.raison = raison;
@@ -28,10 +40,60 @@ public class Participant extends Personne {
     }
 
     public Retour envoyerRetour(String categorie, String texte) {
-        return new Retour(null, texte, java.time.LocalDateTime.now());
+        Retour retour = new Retour(null, texte, java.time.LocalDateTime.now());
+        retour.setParticipant(this);
+        return retour;
     }
 
     public void repondre(OptionReponse option) {
         System.out.println("Réponse envoyée avec succès");
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getRaison() {
+        return raison;
+    }
+
+    public void setRaison(String raison) {
+        this.raison = raison;
+    }
+
+    public Boolean getPresent() {
+        return present;
+    }
+
+    public void setPresent(Boolean present) {
+        this.present = present;
+    }
+
+    public Boolean getVerifier() {
+        return verifier;
+    }
+
+    public void setVerifier(Boolean verifier) {
+        this.verifier = verifier;
+    }
+
+    public List<Inscription> getInscriptions() {
+        return inscriptions;
+    }
+
+    public void setInscriptions(List<Inscription> inscriptions) {
+        this.inscriptions = inscriptions;
     }
 }
