@@ -25,8 +25,9 @@ public class LoginRequest {
         return email;
     }
 
+    /** Les espaces autour de l'email (copier-coller, saisie auto) sont retirés. */
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim();
     }
 
     public String getPassword() {

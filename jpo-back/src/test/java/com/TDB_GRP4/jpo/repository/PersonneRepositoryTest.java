@@ -43,6 +43,17 @@ class PersonneRepositoryTest {
     }
 
     @Test
+    void retrouverParticipantParCodeDeConfirmation() {
+        Participant p = new Participant("lea@mail.fr", "h", "lea@mail.fr", "Martin", "Léa", null, false, false);
+        p.setTokenConfirmation("abc-123");
+        p.setTokenExpiration(LocalDateTime.now().plusHours(24));
+        participantRepository.saveAndFlush(p);
+
+        assertTrue(participantRepository.findByTokenConfirmation("abc-123").isPresent());
+        assertTrue(participantRepository.findByTokenConfirmation("autre").isEmpty());
+    }
+
+    @Test
     void emailEnDouble_leveDataIntegrityViolation() {
         participantRepository.saveAndFlush(new Participant("a", "h", "x@mail.fr", "A", "A", null, false, false));
 

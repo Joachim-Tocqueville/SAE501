@@ -22,6 +22,16 @@ public class GlobalExceptionHandler {
         return erreur(HttpStatus.UNAUTHORIZED, e.getMessage(), null);
     }
 
+    @ExceptionHandler(CompteNonConfirmeException.class)
+    public ResponseEntity<ErreurResponse> compteNonConfirme(CompteNonConfirmeException e) {
+        return erreur(HttpStatus.FORBIDDEN, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(EmailDejaUtiliseException.class)
+    public ResponseEntity<ErreurResponse> emailDejaUtilise(EmailDejaUtiliseException e) {
+        return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErreurResponse> validation(MethodArgumentNotValidException e) {
         Map<String, String> erreurs = new LinkedHashMap<>();

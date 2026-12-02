@@ -5,8 +5,10 @@ import org.springframework.stereotype.Service;
 
 import com.TDB_GRP4.jpo.dto.LoginRequest;
 import com.TDB_GRP4.jpo.dto.LoginResponse;
+import com.TDB_GRP4.jpo.exception.CompteNonConfirmeException;
 import com.TDB_GRP4.jpo.exception.IdentifiantsInvalidesException;
 import com.TDB_GRP4.jpo.modele.Admin;
+import com.TDB_GRP4.jpo.modele.Participant;
 import com.TDB_GRP4.jpo.modele.Personne;
 import com.TDB_GRP4.jpo.repository.PersonneRepository;
 
@@ -32,6 +34,10 @@ public class AuthService {
         Personne personne = personneRepository.findByEmailIgnoreCase(req.getEmail().trim())
                 .filter(p -> passwordEncoder.matches(req.getPassword(), p.getPassword()))
                 .orElseThrow(IdentifiantsInvalidesException::new);
+        // Un participant doit avoir cliqué sur le lien reçu par mail avant de pouvoir se connecter
+        if (personne instanceof Participant participant && !Boolean.TRUE.equals(participant.getVerifier())) {
+            throw new CompteNonConfirmeException();
+        }
         String role = roleDe(personne);
         return new LoginResponse(jwtService.genererToken(personne.getEmail(), role), role);
     }

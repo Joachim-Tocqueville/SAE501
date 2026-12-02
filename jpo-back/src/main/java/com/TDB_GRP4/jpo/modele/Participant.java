@@ -1,9 +1,11 @@
 package com.TDB_GRP4.jpo.modele;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 
@@ -14,6 +16,13 @@ public class Participant extends Personne {
     private String raison;
     private Boolean present;
     private Boolean verifier;
+
+    /** Code envoyé par mail pour confirmer le compte (null une fois confirmé). */
+    @Column(unique = true)
+    private String tokenConfirmation;
+
+    /** Date après laquelle le code de confirmation n'est plus valable. */
+    private LocalDateTime tokenExpiration;
 
     @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Inscription> inscriptions = new ArrayList<>();
@@ -87,6 +96,22 @@ public class Participant extends Personne {
 
     public void setVerifier(Boolean verifier) {
         this.verifier = verifier;
+    }
+
+    public String getTokenConfirmation() {
+        return tokenConfirmation;
+    }
+
+    public void setTokenConfirmation(String tokenConfirmation) {
+        this.tokenConfirmation = tokenConfirmation;
+    }
+
+    public LocalDateTime getTokenExpiration() {
+        return tokenExpiration;
+    }
+
+    public void setTokenExpiration(LocalDateTime tokenExpiration) {
+        this.tokenExpiration = tokenExpiration;
     }
 
     public List<Inscription> getInscriptions() {
