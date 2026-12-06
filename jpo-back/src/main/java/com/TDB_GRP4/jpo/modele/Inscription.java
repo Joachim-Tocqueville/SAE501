@@ -7,8 +7,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
+/** Un participant ne peut être inscrit qu'une fois au même événement (contrainte en base). */
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"participant_id", "evenement_id"}))
 public class Inscription {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

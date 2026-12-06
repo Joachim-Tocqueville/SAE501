@@ -30,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Règles de sécurité de l'API :
  * - /api/auth/** : public (login, inscription...)
  * - /api/admin/** : réservé aux admins
+ * - /api/participant/** : réservé aux participants
  * - tout le reste : il faut être connecté (token JWT valide)
  */
 @Configuration
@@ -50,6 +51,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/participant/**").hasRole("PARTICIPANT")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth
                 .bearerTokenResolver(lecteurDeToken())

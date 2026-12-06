@@ -1,6 +1,7 @@
 package com.TDB_GRP4.jpo.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,4 +13,11 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     long countByEvenementId(Long evenementId);
 
     List<Inscription> findByEvenementId(Long evenementId);
+
+    boolean existsByParticipantIdAndEvenementId(Long participantId, Long evenementId);
+
+    Optional<Inscription> findByParticipantIdAndEvenementId(Long participantId, Long evenementId);
+
+    /** Les inscriptions d'un participant, de l'atelier le plus tôt au plus tard. */
+    List<Inscription> findByParticipantIdOrderByEvenementDateDebutAsc(Long participantId);
 }

@@ -2,6 +2,8 @@ package com.TDB_GRP4.jpo.dto;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import com.TDB_GRP4.jpo.modele.Evenement;
 import com.TDB_GRP4.jpo.modele.TypeEvenement;
 
@@ -19,6 +21,9 @@ public class EvenementDTO {
     private long nombreInscrits;
     /** null si la capacité est illimitée. */
     private Integer placesRestantes;
+    /** Le participant connecté est-il inscrit ? Absent des réponses admin. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean inscrit;
 
     public EvenementDTO() {
     }
@@ -38,6 +43,13 @@ public class EvenementDTO {
         dto.placesRestantes = e.getCapaciteMax() == null
                 ? null
                 : (int) Math.max(0, e.getCapaciteMax() - nombreInscrits);
+        return dto;
+    }
+
+    /** Version participant : indique en plus s'il est inscrit à cet atelier. */
+    public static EvenementDTO depuis(Evenement e, long nombreInscrits, boolean inscrit) {
+        EvenementDTO dto = depuis(e, nombreInscrits);
+        dto.inscrit = inscrit;
         return dto;
     }
 
@@ -79,5 +91,9 @@ public class EvenementDTO {
 
     public Integer getPlacesRestantes() {
         return placesRestantes;
+    }
+
+    public Boolean getInscrit() {
+        return inscrit;
     }
 }

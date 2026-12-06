@@ -42,6 +42,21 @@ public class GlobalExceptionHandler {
         return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 
+    @ExceptionHandler(CompteIntrouvableException.class)
+    public ResponseEntity<ErreurResponse> compteIntrouvable(CompteIntrouvableException e) {
+        return erreur(HttpStatus.UNAUTHORIZED, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(InscriptionRefuseeException.class)
+    public ResponseEntity<ErreurResponse> inscriptionRefusee(InscriptionRefuseeException e) {
+        return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(InscriptionIntrouvableException.class)
+    public ResponseEntity<ErreurResponse> inscriptionIntrouvable(InscriptionIntrouvableException e) {
+        return erreur(HttpStatus.NOT_FOUND, e.getMessage(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErreurResponse> validation(MethodArgumentNotValidException e) {
         Map<String, String> erreurs = new LinkedHashMap<>();

@@ -62,7 +62,7 @@ public class EvenementService {
     /** Remplace tous les champs. Refuse (409) une capacité inférieure au nombre d'inscrits. */
     @Transactional
     public EvenementDTO modifier(Long id, EvenementRequest req) {
-        Evenement e = charger(id);
+        Evenement e = verrouiller(id);
         long inscrits = inscriptionRepository.countByEvenementId(id);
         if (req.getCapaciteMax() != null && req.getCapaciteMax() < inscrits) {
             throw new CapaciteInsuffisanteException(inscrits);
@@ -84,7 +84,7 @@ public class EvenementService {
      */
     public SuppressionEvenementResponse supprimer(Long id) {
         AtelierSupprime supprime = transactionTemplate.execute(statut -> {
-            Evenement e = charger(id);
+            Evenement e = verrouiller(id);
             List<Inscription> inscriptions = inscriptionRepository.findByEvenementId(id);
             List<InscritAPrevenir> inscrits = inscriptions.stream()
                     .map(i -> new InscritAPrevenir(i.getParticipant().getEmail(), i.getParticipant().getPrenom()))
@@ -105,6 +105,11 @@ public class EvenementService {
 
     private Evenement charger(Long id) {
         return evenementRepository.findById(id).orElseThrow(EvenementIntrouvableException::new);
+    }
+
+    /** Charge en verrouillant : aucune inscription ne peut passer pendant la modification ou la suppression. */
+    private Evenement verrouiller(Long id) {
+        return evenementRepository.verrouillerParId(id).orElseThrow(EvenementIntrouvableException::new);
     }
 
     private EvenementDTO versDTO(Evenement e) {
