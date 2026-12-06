@@ -12,4 +12,7 @@ public interface PersonneRepository extends JpaRepository<Personne, Long> {
     Optional<Personne> findByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    /** Email déjà pris par une autre personne que celle-ci ? (modification d'un participant) */
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }
