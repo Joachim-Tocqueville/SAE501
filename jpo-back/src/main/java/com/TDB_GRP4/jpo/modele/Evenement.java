@@ -5,7 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,7 +20,12 @@ public class Evenement {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String titre;
+    @Column(length = 2000)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    private TypeEvenement type;
+
     private LocalDateTime dateDebut;
     private LocalDateTime dateFin;
     private String lieu;
@@ -29,7 +37,6 @@ public class Evenement {
     @OneToMany(mappedBy = "evenement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ressource> ressources = new ArrayList<>();
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Evenement() {
     }
 
@@ -41,6 +48,11 @@ public class Evenement {
         this.dateFin = dateFin;
         this.lieu = lieu;
         this.capaciteMax = capaciteMax;
+    }
+
+    public Evenement(String titre, String description, TypeEvenement type, LocalDateTime dateDebut, LocalDateTime dateFin, String lieu, Integer capaciteMax) {
+        this(null, titre, description, dateDebut, dateFin, lieu, capaciteMax);
+        this.type = type;
     }
 
     public Integer nombreInscrits() {
@@ -81,6 +93,14 @@ public class Evenement {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public TypeEvenement getType() {
+        return type;
+    }
+
+    public void setType(TypeEvenement type) {
+        this.type = type;
     }
 
     public LocalDateTime getDateDebut() {

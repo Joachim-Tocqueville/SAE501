@@ -22,7 +22,6 @@ public class Inscription {
     @ManyToOne(optional = false)
     private Evenement evenement;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Inscription() {
     }
 

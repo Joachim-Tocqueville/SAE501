@@ -26,7 +26,6 @@ public class Personne {
     @Column(unique = true, nullable = false)
     private String email;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Personne() {
     }
 

@@ -21,7 +21,6 @@ public class ReponseParticipant {
     @ManyToOne
     private OptionReponse option;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected ReponseParticipant() {
     }
 

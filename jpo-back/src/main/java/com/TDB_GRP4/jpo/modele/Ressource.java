@@ -18,7 +18,6 @@ public class Ressource {
     @ManyToOne
     private Evenement evenement;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Ressource() {
     }
 

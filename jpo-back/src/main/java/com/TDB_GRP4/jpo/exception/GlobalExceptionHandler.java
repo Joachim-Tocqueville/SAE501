@@ -32,6 +32,16 @@ public class GlobalExceptionHandler {
         return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 
+    @ExceptionHandler(EvenementIntrouvableException.class)
+    public ResponseEntity<ErreurResponse> evenementIntrouvable(EvenementIntrouvableException e) {
+        return erreur(HttpStatus.NOT_FOUND, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(CapaciteInsuffisanteException.class)
+    public ResponseEntity<ErreurResponse> capaciteInsuffisante(CapaciteInsuffisanteException e) {
+        return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErreurResponse> validation(MethodArgumentNotValidException e) {
         Map<String, String> erreurs = new LinkedHashMap<>();

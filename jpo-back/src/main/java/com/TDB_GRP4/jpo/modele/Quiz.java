@@ -20,7 +20,6 @@ public class Quiz {
     @OneToMany(mappedBy = "quiz", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Question> questions = new ArrayList<>();
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Quiz() {
     }
 

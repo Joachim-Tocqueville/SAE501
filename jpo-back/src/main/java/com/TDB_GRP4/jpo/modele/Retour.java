@@ -19,7 +19,6 @@ public class Retour {
     @ManyToOne
     private Participant participant;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Retour() {
     }
 

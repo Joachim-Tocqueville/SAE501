@@ -1,5 +1,8 @@
 package com.TDB_GRP4.jpo.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +18,8 @@ import com.TDB_GRP4.jpo.modele.Participant;
 public class EmailService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+    private static final DateTimeFormatter FORMAT_JOUR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH'h'mm");
 
     private final JavaMailSender mailSender;
     private final String expediteur;
@@ -55,6 +60,33 @@ public class EmailService {
             mailSender.send(message);
         } catch (MailException e) {
             log.error("Impossible d'envoyer le mail de confirmation à {}", participant.getEmail(), e);
+        }
+    }
+
+    /**
+     * Prévient un inscrit que l'activité à laquelle il était inscrit est annulée.
+     * Comme pour la confirmation, un échec d'envoi est seulement écrit dans les logs.
+     *
+     * @return true si le mail est parti, false si l'envoi a échoué
+     */
+    public boolean envoyerAnnulation(String email, String prenom, String titre, LocalDateTime dateDebut) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(expediteur);
+        message.setTo(email);
+        message.setSubject("Annulation : " + titre + " — JPO de l'IUT de Meaux");
+        message.setText("Bonjour " + prenom + ",\n\n"
+                + "Nous sommes désolés : l'activité « " + titre + " » prévue le " + dateDebut.format(FORMAT_JOUR)
+                + " à " + dateDebut.format(FORMAT_HEURE) + "\n"
+                + "lors de la journée portes ouvertes de l'IUT de Meaux est annulée.\n\n"
+                + "Vous pouvez choisir une autre activité depuis votre espace participant.\n\n"
+                + "L'équipe de la JPO\n");
+
+        try {
+            mailSender.send(message);
+            return true;
+        } catch (MailException e) {
+            log.error("Impossible d'envoyer le mail d'annulation à {}", email, e);
+            return false;
         }
     }
 }

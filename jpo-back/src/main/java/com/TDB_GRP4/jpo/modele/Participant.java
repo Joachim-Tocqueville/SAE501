@@ -27,7 +27,6 @@ public class Participant extends Personne {
     @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Inscription> inscriptions = new ArrayList<>();
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected Participant() {
     }
 
@@ -39,10 +38,6 @@ public class Participant extends Personne {
         this.present = present;
         this.verifier = verifier;
     }
-
-    /* public Inscription sInscrire(Evenement evenement) {
-        return new Inscription(null, null, this, java.time.LocalDateTime.now());
-    } */
 
     public void seDesinscrire(Evenement evenement) {
         System.out.println("Participant désinscrit avec succès");

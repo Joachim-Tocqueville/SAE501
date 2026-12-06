@@ -17,7 +17,6 @@ public class OptionReponse {
     @ManyToOne
     private Question question;
 
-    /** Constructeur vide obligatoire pour JPA. */
     protected OptionReponse() {
     }
 
