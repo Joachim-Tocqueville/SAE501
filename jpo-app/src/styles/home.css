@@ -600,9 +600,11 @@
   font-weight: 500;
 }
 
+/* Liens du footer : turquoise au survol (même turquoise clair que les chiffres du bandeau) */
 .footer-links a:hover,
+.footer-links a:focus-visible,
 .footer-bottom a:hover {
-  color: #fff;
+  color: #4fd1c5;
 }
 
 .footer-bottom {
@@ -694,7 +696,7 @@
     box-shadow: 0 12px 30px #1e1b3020;
   }
 
-  .mobile-nav:target {
+  .mobile-nav.is-open {
     display: flex;
   }
 
@@ -981,4 +983,170 @@
 .event-pill .event-dot {
   background: #1e1a5c;
   animation: none;
+}
+
+/* En-tête sur écran moyen (6 liens + 2 boutons) : on cache le nom complet à côté du logo
+   et on resserre les liens pour que tout tienne sur une ligne */
+@media (max-width: 1200px) and (min-width: 961px) {
+  .brand-name {
+    display: none;
+  }
+
+  .site-header {
+    gap: 16px;
+    padding-right: 20px;
+  }
+
+  .main-nav {
+    gap: 16px;
+  }
+
+  .header-actions .button--small {
+    padding: 0 12px;
+  }
+}
+
+/* Tablette (jusqu'à 960 px) : le menu passe en mode « hamburger », comme sur mobile */
+@media (max-width: 960px) {
+  .site-header {
+    min-height: 64px;
+    padding: 10px 6%;
+  }
+
+  .brand-name,
+  .main-nav,
+  .header-actions {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    color: var(--color-purple);
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: 100%;
+    right: 6%;
+    display: none;
+    min-width: 220px;
+    flex-direction: column;
+    padding: 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px #1e1b3020;
+  }
+
+  .mobile-nav.is-open {
+    display: flex;
+  }
+
+  .mobile-nav a {
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+
+  .mobile-nav a:hover {
+    background: var(--color-paper);
+  }
+}
+
+/* Boutons « Mon itinéraire » et « S'inscrire » en bas du menu mobile */
+.mobile-nav__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.mobile-nav .mobile-nav__actions .button {
+  justify-content: center;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.mobile-nav .mobile-nav__actions .button--primary:hover {
+  background: #3a318f;
+}
+
+/* ===== Menu mobile : bouton ouvrir / fermer ===== */
+.mobile-menu {
+  padding: 0;
+  font: inherit;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mobile-menu:hover,
+.mobile-menu.is-open {
+  color: #fff;
+  background: var(--color-purple);
+}
+
+/* L'icône « + » tournée de 45° devient une croix */
+.mobile-menu.is-open svg {
+  transform: rotate(45deg);
+}
+
+.mobile-nav.is-open {
+  animation: menu-in 0.2s ease;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page en cours dans le menu mobile */
+.mobile-nav a[aria-current="page"] {
+  color: var(--color-purple);
+  background: #eae9f5;
+  font-weight: 700;
+}
+
+/* ===== Accueil sur mobile : badge de date et chiffres clés ===== */
+@media (max-width: 700px) {
+  .event-pill {
+    max-width: 100%;
+    padding: 6px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .hero-stats strong {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .hero-stats div > span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 360px) {
+  .event-pill {
+    font-size: 10px;
+  }
 }

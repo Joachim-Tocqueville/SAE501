@@ -7,6 +7,7 @@ const footerLinks = [
     links: [
       ["Programme", "/programme"],
       ["Visite 360°", "/visite-360"],
+      ["Le campus", "/campus"],
       ["S’inscrire", "/inscription"],
       ["Donner mon avis", "/questionnaire"],
     ],

@@ -76,27 +76,6 @@ const skills: Skill[] = [
   },
 ];
 
-/**
- * Vue 360° Google Maps intégrée (lecteur officiel : le crédit de l'auteur reste affiché).
- * heading = direction de départ en degrés (valeur « ya » du lien Google),
- * pitch = inclinaison (0 = horizon, négatif = vers le bas, positif = vers le haut).
- */
-const sphere = (photoId: string, heading: number, pitch = 0) =>
-  `https://www.google.com/maps/embed?pb=!4v1764000000000!6m8!1m7!1s${photoId}!2m2!1d48.9546!2d2.8776!3f${heading}!4f${pitch}!5f0.78`;
-
-// Galerie sans photos d'étudiants : vues 360° de l'IUT (Google Maps) + des cases d'information (brochure BUT MMI)
-type GalleryItem =
-  | { kind: "photo"; src: string; caption: string; detail: string; credit?: string; wide?: boolean }
-  | { kind: "sphere"; src: string; caption: string; wide?: boolean }
-  | { kind: "info"; icon: "globe" | "cube"; title: string; text: string; tone: "mint" | "purple"; href?: string; cta?: string };
-
-const gallery: GalleryItem[] = [
-  { kind: "sphere", src: sphere("CAoSF0NJSE0wb2dLRUlDQWdJQ3h6TXZ6OVFF", 200), caption: "Le hall d’accueil", wide: true },
-  { kind: "info", icon: "globe", tone: "mint", title: "Salle de réalité virtuelle et augmentée", text: "Un équipement propre au site de Meaux, pour tester et créer des expériences immersives." },
-  { kind: "sphere", src: sphere("CAoSFkNJSE0wb2dLRUlDQWdJRFJtOFRxQ2c", 180), caption: "Le studio de tournage" },
-  { kind: "sphere", src: sphere("CAoSF0NJSE0wb2dLRUlDQWdJQ3h6S3V3bWdF", 160), caption: "La salle gaming" },
-  { kind: "info", icon: "cube", tone: "purple", title: "Visitez l’IUT en 3D", text: "Le hall, les amphis et la salle 311 dans notre maquette.", href: "/visite-360", cta: "Lancer la visite" },
-];
 
 /*
  * Contenu tiré de sources officielles : brochure BUT MMI de l'IUT (heures, stages, Québec, salle VR),
@@ -119,8 +98,7 @@ const keyFigures: { value?: number; suffix?: string; text?: string; label: strin
   },
   { value: 2000, suffix: " h", label: "de cours (CM, TD, TP)" },
   { value: 600, suffix: " h", label: "de projets en équipe (SAÉ)" },
-  // 4 sem. (1re année) + 8 à 12 sem. (2e année) + 12 à 16 sem. (3e année)
-  { text: "24 à 32", label: "semaines de stage en 3 ans" },
+  { text: "22 à 26", label: "semaines de stage en 3 ans" },
 ];
 
 const years = [
@@ -188,6 +166,23 @@ const competences = [
   { name: "Exprimer", text: "un message avec les médias numériques pour informer et communiquer." },
   { name: "Développer", text: "pour le web et les médias numériques.", highlight: true },
   { name: "Entreprendre", text: "dans le secteur du numérique." },
+];
+
+// Candidater : procédure nationale Parcoursup, admission sur dossier (brochure de l'IUT)
+const admissionSteps = [
+  { title: "Je formule mon vœu", text: "Le BUT MMI se demande sur Parcoursup, la plateforme nationale, pendant l’année de terminale." },
+  { title: "Je complète mon dossier", text: "Notes, appréciations et projet de formation motivé : l’admission se fait sur dossier." },
+  { title: "Je reçois une réponse", text: "La proposition d’admission arrive directement sur Parcoursup." },
+  { title: "Je fais ma rentrée", text: "En septembre, à l’IUT de Meaux, dans le parcours Développement web et dispositifs interactifs." },
+];
+
+// Profil recherché : attendus nationaux de Parcoursup pour le BUT MMI (fiche ONISEP), reformulés
+const expectations = [
+  "De la curiosité pour le web, la vidéo, le graphisme ou la communication",
+  "Un usage courant d’Internet et des outils numériques",
+  "Le goût du travail en équipe et des projets",
+  "De la rigueur et le sens pratique",
+  "Un bon niveau en français et en anglais",
 ];
 
 const careers = [
@@ -280,6 +275,40 @@ export default function FormationPage() {
         </ol>
       </section>
       <section className="container page-section">
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">Candidater</span>
+            <h2>Comment rejoindre le BUT MMI ?</h2>
+          </div>
+        </header>
+        <div className="admission">
+          <ol className="admission-steps">
+            {admissionSteps.map((step, index) => (
+              <li className="admission-step" key={step.title}>
+                <span className="admission-step__number">{index + 1}</span>
+                <div>
+                  <strong>{step.title}</strong>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <aside className="admission-profile">
+            <span className="admission-profile__badge">Ouvert à tous les bacs</span>
+            <h3>Le profil recherché</h3>
+            <ul>
+              {expectations.map((item) => (
+                <li key={item}>
+                  <Icon name="plus" size={14} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p>Formation continue : une partie des enseignements peut être validée grâce à l’expérience.</p>
+          </aside>
+        </div>
+      </section>
+      <section className="container page-section">
         <header className="section-heading section-heading--mascot">
           <div>
             <span className="eyebrow">Et après ?</span>
@@ -315,54 +344,17 @@ export default function FormationPage() {
         </div>
       </section>
       <section className="container page-section">
-        <header className="section-heading">
-          <div>
-            <span className="eyebrow">En images</span>
-            <h2>La vie au département</h2>
-          </div>
-        </header>
-        <div className="gallery">
-          {gallery.map((item) =>
-            item.kind === "sphere" ? (
-              <figure className={`gallery-item gallery-item--sphere${item.wide ? " gallery-item--wide" : ""}`} key={item.src}>
-                <iframe
-                  src={item.src}
-                  title={`Vue 360° : ${item.caption}`}
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <figcaption>
-                  <span className="gallery-sphere__badge">360°</span>
-                  <strong>{item.caption}</strong>
-                </figcaption>
-              </figure>
-            ) : item.kind === "photo" ? (
-              <figure className={`gallery-item${item.wide ? " gallery-item--wide" : ""}`} key={item.src}>
-                <img src={item.src} alt={item.caption} loading="lazy" />
-                <figcaption>
-                  <strong>{item.caption}</strong>
-                  <span>{item.detail}</span>
-                  {item.credit && <small>{item.credit}</small>}
-                </figcaption>
-              </figure>
-            ) : (
-              <div className={`gallery-item gallery-tile gallery-tile--${item.tone}`} key={item.title}>
-                <span className="gallery-tile__icon">
-                  <Icon name={item.icon} size={22} />
-                </span>
-                <strong>{item.title}</strong>
-                <p>{item.text}</p>
-                {item.href && (
-                  <Link className="gallery-tile__link" href={item.href}>
-                    {item.cta}
-                    <Icon name="arrow" size={14} />
-                  </Link>
-                )}
-              </div>
-            ),
-          )}
-        </div>
+        <Link className="campus-teaser" href="/campus">
+          <span className="campus-teaser__text">
+            <span className="eyebrow">Le campus</span>
+            <strong>Découvrez les locaux en photos et en vidéos</strong>
+            <span>Hall d’accueil, studio de tournage, salle de réalité virtuelle, souvenirs de la JPO 2026…</span>
+          </span>
+          <span className="campus-teaser__cta">
+            Visiter le campus
+            <Icon name="arrow" size={16} />
+          </span>
+        </Link>
       </section>
       <section className="container page-section page-section--last">
         <div className="closing-card">

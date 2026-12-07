@@ -58,19 +58,6 @@ export function ItineraryPlanner() {
           {selected.length === 0 && <small>Ajoutez une activité pour composer votre visite.</small>}
         </div>
       </section>
-      <aside className="campus-map" aria-label="Plan indicatif du campus">
-        <h2>Plan du campus</h2>
-        <p>Repérez les espaces à visiter</p>
-        <div className="map-drawing">
-          <div className="map-building map-building--a">Bâtiment A</div>
-          <div className="map-building map-building--b">Bâtiment B</div>
-          <div className="map-path" />
-          <span className="map-marker map-marker--one">A</span>
-          <span className="map-marker map-marker--two">B</span>
-          <span className="map-marker map-marker--three">Entrée</span>
-        </div>
-        <p className="map-caption">Plan illustratif · suivez la signalétique sur place.</p>
-      </aside>
     </div>
   );
 }

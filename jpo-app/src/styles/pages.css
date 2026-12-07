@@ -357,7 +357,7 @@
 
 .planner-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(250px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 24px;
 }
@@ -2707,4 +2707,682 @@
 .figure-hint:focus-within .figure-hint__text {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ===== Formation : encart vers la page « Le campus » ===== */
+.campus-teaser {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 0%, #00a19a59 0%, #00a19a00 55%),
+    linear-gradient(120deg, #1e1a5c, #2f2a85);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.campus-teaser:hover {
+  box-shadow: 0 16px 36px #28216f33;
+  transform: translateY(-4px);
+}
+
+.campus-teaser__text {
+  display: grid;
+  gap: 6px;
+}
+
+.campus-teaser .eyebrow {
+  margin: 0;
+  color: #4fd1c5;
+}
+
+.campus-teaser strong {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.campus-teaser__text > span:last-child {
+  color: #dedcf0;
+  font-size: 15px;
+}
+
+.campus-teaser__cta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #4fd1c5;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.campus-teaser__cta svg {
+  transition: transform 0.25s ease;
+}
+
+.campus-teaser:hover .campus-teaser__cta svg {
+  transform: translateX(4px);
+}
+
+/* ===== Page « Le campus » ===== */
+.campus-photos .gallery {
+  grid-auto-rows: 280px;
+}
+
+.campus-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.campus-video {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #1e1a5c;
+}
+
+@media (max-width: 700px) {
+  .campus-teaser {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+
+  .campus-videos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Infos pratiques : accès, carte et contacts ===== */
+.access-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+}
+
+.access-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.access-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.access-card .icon-badge {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.access-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.access-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.access-card p:first-of-type {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.access-map {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: #eae9f5;
+}
+
+.access-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.access-map__button {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  box-shadow: 0 8px 20px #0e104533;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 100%, #00a19a59 0%, #00a19a00 55%),
+    linear-gradient(120deg, #1e1a5c, #2f2a85);
+}
+
+.contact-card .eyebrow {
+  color: #4fd1c5;
+}
+
+.contact-card h2 {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+.contact-card p {
+  margin: 0;
+  color: #dedcf0;
+  font-size: 15px;
+}
+
+.contact-card__actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+/* ===== Le campus : présentation du site ===== */
+.building-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: 32px;
+  padding: 36px 40px;
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #e0f4f3 0%, #e0f4f300 50%),
+    #fff;
+}
+
+.building-story h2 {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 2.2vw, 30px);
+}
+
+.building-story__text > p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.building-story__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.building-story__facts li {
+  display: grid;
+  gap: 2px;
+}
+
+.building-story__facts strong {
+  color: var(--color-purple);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.building-story__facts span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.building-story__mascot {
+  width: 100%;
+  max-width: 220px;
+  justify-self: center;
+}
+
+/* ===== Le campus : frise chronologique ===== */
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La ligne qui relie les points */
+.timeline::before {
+  position: absolute;
+  top: 45px;
+  right: 10%;
+  left: 10%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4a44b0, #00a19a);
+  content: "";
+}
+
+.timeline__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.timeline__year {
+  color: var(--color-purple);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.timeline__dot {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  margin: 8px 0 16px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #4a44b0;
+  box-shadow: 0 0 0 2px #4a44b0;
+}
+
+.timeline__item strong {
+  font-size: 16px;
+}
+
+.timeline__item p {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.timeline__item--highlight .timeline__year {
+  color: #0d6f65;
+}
+
+.timeline__item--highlight .timeline__dot {
+  background: var(--color-mint);
+  box-shadow: 0 0 0 2px var(--color-mint), 0 0 0 8px #00a19a26;
+}
+
+/* ===== Le campus : les 3 BUT du site ===== */
+.site-courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.site-course {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.site-course__short {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.site-course strong {
+  font-size: 18px;
+}
+
+.site-course p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.site-course--current {
+  border-color: var(--color-purple);
+  color: #fff;
+  background: var(--color-purple);
+}
+
+.site-course--current .site-course__short,
+.site-course--current p {
+  color: #dedcf0;
+}
+
+.site-course__badge {
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #fbda26;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ===== Formation : candidater ===== */
+.admission {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.admission-steps {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Trait vertical entre chaque étape et la suivante (pas après la dernière) */
+.admission-step:not(:last-child)::after {
+  position: absolute;
+  top: 56px;
+  bottom: -22px;
+  left: 23px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4a44b0, #00a19a);
+  content: "";
+}
+
+.admission-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 16px 20px 16px 0;
+}
+
+.admission-step__number {
+  z-index: 1;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 4px solid var(--color-paper);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--color-purple);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.admission-step:last-child .admission-step__number {
+  background: var(--color-mint);
+}
+
+.admission-step strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.admission-step p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.admission-profile {
+  padding: 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px #24211a0f;
+}
+
+.admission-profile__badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #fbda26;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admission-profile h3 {
+  margin: 14px 0 12px;
+  font-size: 20px;
+}
+
+.admission-profile ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admission-profile li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.admission-profile li svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  padding: 2px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--color-mint);
+}
+
+.admission-profile > p {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-line);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* ===== Accueil : pourquoi Meaux ? ===== */
+.why-meaux {
+  padding-top: 20px;
+  padding-bottom: 56px;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.why-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+}
+
+.why-card .icon-badge {
+  margin-bottom: 14px;
+}
+
+.why-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.why-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Grande carte en tête : sur toute la largeur, avec un personnage */
+.why-card--hero {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 36px;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 0%, #00a19a59 0%, #00a19a00 55%),
+    linear-gradient(120deg, #1e1a5c, #2f2a85);
+}
+
+.why-card--hero h3 {
+  margin: 10px 0 8px;
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+.why-card--hero p {
+  max-width: 620px;
+  color: #dedcf0;
+  font-size: 16px;
+}
+
+.why-card__tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #4fd1c5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.why-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: #4fd1c5;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.why-card__link svg {
+  transition: transform 0.25s ease;
+}
+
+.why-card__link:hover svg {
+  transform: translateX(4px);
+}
+
+.why-card__mascot {
+  width: 100%;
+}
+
+/* ===== Responsive des nouveaux blocs ===== */
+@media (max-width: 1000px) {
+  .timeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-left: 32px;
+  }
+
+  .timeline::before {
+    top: 8px;
+    right: auto;
+    bottom: 8px;
+    left: 9px;
+    width: 4px;
+    height: auto;
+    background: linear-gradient(180deg, #4a44b0, #00a19a);
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 0 0 22px;
+    text-align: left;
+  }
+
+  .timeline__dot {
+    position: absolute;
+    top: 6px;
+    left: -32px;
+    margin: 0;
+  }
+
+  .timeline__item strong,
+  .timeline__item p {
+    grid-column: 2;
+  }
+
+  .why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .access-layout,
+  .admission,
+  .building-story {
+    grid-template-columns: 1fr;
+  }
+
+  .site-courses {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .contact-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+
+  .contact-card__actions .button {
+    white-space: normal;
+  }
+
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .why-card--hero {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+
+  .why-card__mascot {
+    display: none;
+  }
+
+  .building-story {
+    padding: 24px;
+  }
+
+  .access-map {
+    min-height: 280px;
+  }
 }
