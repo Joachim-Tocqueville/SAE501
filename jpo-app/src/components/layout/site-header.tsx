@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/icon";
+import {
+  clearAuthSession,
+  getAuthRoleSnapshot,
+  getAuthSessionExpiration,
+  readAuthSession,
+  subscribeAuthSession,
+} from "@/lib/auth-session";
 
 const navigation = [
   { label: "Accueil", href: "/" },
@@ -17,7 +24,58 @@ const navigation = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const authRole = useSyncExternalStore(
+    subscribeAuthSession,
+    getAuthRoleSnapshot,
+    () => "anonymous",
+  );
+  const isAdmin = authRole === "ADMIN";
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const session = readAuthSession();
+    if (!session) {
+      clearAuthSession();
+      return;
+    }
+
+    const expiresAt = getAuthSessionExpiration(session);
+    if (expiresAt === null) return;
+
+    let timeout: number;
+    const checkExpiration = () => {
+      const currentSession = readAuthSession();
+      if (!currentSession || currentSession.token !== session.token) {
+        clearAuthSession(session.token);
+        return;
+      }
+
+      const remaining = getAuthSessionExpiration(currentSession);
+      if (remaining === null) return;
+      if (remaining <= Date.now()) {
+        clearAuthSession(session.token);
+        return;
+      }
+
+      timeout = window.setTimeout(checkExpiration, Math.min(remaining - Date.now(), 2_147_483_647));
+    };
+    const checkWhenVisible = () => {
+      if (document.visibilityState === "visible") checkExpiration();
+    };
+
+    timeout = window.setTimeout(
+      checkExpiration,
+      Math.min(expiresAt - Date.now(), 2_147_483_647),
+    );
+    window.addEventListener("focus", checkExpiration);
+    document.addEventListener("visibilitychange", checkWhenVisible);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("focus", checkExpiration);
+      document.removeEventListener("visibilitychange", checkWhenVisible);
+    };
+  }, [authRole]);
 
   // Menu mobile : se ferme avec Échap ou un clic en dehors de l'en-tête
   useEffect(() => {
@@ -68,9 +126,15 @@ export function SiteHeader() {
           <Icon name="map" size={13} />
           Mon itinéraire
         </Link>
-        <Link className="button button--primary button--small" href="/inscription">
-          S’inscrire
-        </Link>
+        {isAdmin ? (
+          <Link className="button button--primary button--small" href="/dashboard">
+            Dashboard
+          </Link>
+        ) : (
+          <Link className="button button--primary button--small" href="/inscription">
+            S’inscrire
+          </Link>
+        )}
       </div>
 
       {/* Bouton du menu mobile : ouvre / ferme le menu (croix quand il est ouvert) */}
@@ -105,9 +169,15 @@ export function SiteHeader() {
             <Icon name="map" size={13} />
             Mon itinéraire
           </Link>
-          <Link className="button button--primary button--small" href="/inscription" onClick={closeMenu}>
-            S’inscrire
-          </Link>
+          {isAdmin ? (
+            <Link className="button button--primary button--small" href="/dashboard" onClick={closeMenu}>
+              Dashboard
+            </Link>
+          ) : (
+            <Link className="button button--primary button--small" href="/inscription" onClick={closeMenu}>
+              S’inscrire
+            </Link>
+          )}
         </span>
       </nav>
     </header>

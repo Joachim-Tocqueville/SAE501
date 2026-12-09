@@ -13,13 +13,13 @@ export default function RegistrationPage() {
       <PageIntro
         eyebrow="Journée portes ouvertes"
         title="Inscrivez-vous à la JPO"
-        description="Indiquez quelques informations pour préparer au mieux votre venue à l’IUT de Meaux."
+        description="Créez votre compte participant pour la JPO. Un lien de confirmation vous sera envoyé par e-mail."
       />
       <section className="container page-section registration-layout">
         <aside className="registration-aside">
           <span className="eyebrow">Informations pratiques</span>
           <h2>On vous attend !</h2>
-          <p>La préinscription nous aide à vous accueillir dans les meilleures conditions.</p>
+          <p>Confirmez votre adresse e-mail depuis le lien reçu après la création de votre compte.</p>
           <div className="visit-info-list">
             {visitInfo.map(([label, value]) => (
               <div key={label}>

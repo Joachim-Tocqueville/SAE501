@@ -14,7 +14,9 @@ type IconName =
   | "arrowLeft"
   | "plus"
   | "chevron"
-  | "cube";
+  | "cube"
+  | "chart"
+  | "users";
 
 const paths: Record<IconName, ReactNode> = {
   info: (
@@ -31,6 +33,19 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
       <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 19V5M4 19h17" />
+      <path d="m7 15 4-4 3 2 6-7" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="10" cy="7" r="4" />
+      <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
   calendar: (
