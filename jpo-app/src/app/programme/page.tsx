@@ -8,8 +8,8 @@ export default function ProgrammePage() {
       <PageIntro
         eyebrow="Samedi 30 janvier 2027 · 9h30 – 17h · Campus de Meaux"
         title="Le programme de la journée"
-        description="Composez votre visite parmi les présentations, ateliers et rencontres proposés tout au long de la journée."
-        action={{ label: "Créer mon itinéraire", href: "/itineraire" }}
+        description="Présentations, ateliers et rencontres proposés tout au long de la journée."
+        action={{ label: "Comment venir", href: "/itineraire" }}
       />
       <section className="container page-section">
         <header className="section-heading">
@@ -24,12 +24,12 @@ export default function ProgrammePage() {
       <section className="container page-section page-section--last">
         <div className="closing-card">
           <div>
-            <span className="eyebrow">Préparez votre visite</span>
-            <h2>Choisissez les activités qui vous intéressent</h2>
-            <p>Créez un parcours personnalisé en quelques clics.</p>
+            <span className="eyebrow">Préparez votre venue</span>
+            <h2>Accès, horaires et bonnes adresses</h2>
+            <p>Tout pour venir à l’IUT et profiter du quartier.</p>
           </div>
-          <Link className="button button--primary" href="/itineraire#activites">
-            Créer mon itinéraire
+          <Link className="button button--primary" href="/itineraire">
+            Voir les infos pratiques
           </Link>
         </div>
       </section>

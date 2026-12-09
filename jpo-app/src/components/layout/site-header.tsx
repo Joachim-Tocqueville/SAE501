@@ -15,9 +15,9 @@ import {
 const navigation = [
   { label: "Accueil", href: "/" },
   { label: "La formation", href: "/formation" },
-  { label: "Programme", href: "/programme" },
+  { label: "La JPO", href: "/programme" },
   { label: "Visite 360°", href: "/visite-360" },
-  { label: "Le campus", href: "/campus" },
+  { label: "Le site de Meaux", href: "/campus" },
   { label: "Infos pratiques", href: "/itineraire" },
 ];
 
@@ -122,10 +122,6 @@ export function SiteHeader() {
       </nav>
 
       <div className="header-actions">
-        <Link className="button button--outline button--small" href="/itineraire">
-          <Icon name="map" size={13} />
-          Mon itinéraire
-        </Link>
         {isAdmin ? (
           <Link className="button button--primary button--small" href="/dashboard">
             Dashboard
@@ -163,12 +159,8 @@ export function SiteHeader() {
             {item.label}
           </Link>
         ))}
-        {/* Sur mobile et tablette, les deux boutons de l'en-tête passent dans le menu */}
+        {/* Sur mobile et tablette, le bouton de l'en-tête passe dans le menu */}
         <span className="mobile-nav__actions">
-          <Link className="button button--outline button--small" href="/itineraire" onClick={closeMenu}>
-            <Icon name="map" size={13} />
-            Mon itinéraire
-          </Link>
           {isAdmin ? (
             <Link className="button button--primary button--small" href="/dashboard" onClick={closeMenu}>
               Dashboard

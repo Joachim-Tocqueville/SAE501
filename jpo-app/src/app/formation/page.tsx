@@ -196,14 +196,18 @@ export default function FormationPage() {
           {keyFigures.map((figure) => (
             <div className="intro-figure" key={figure.label}>
               <dt>
-                {figure.label}
+                {figure.hint ? figure.label.slice(0, figure.label.lastIndexOf(" ") + 1) : figure.label}
                 {figure.hint && (
-                  <span className="figure-hint">
-                    <button type="button" className="figure-hint__button" aria-label="Qu’est-ce que c’est ?">
-                      ?
-                    </button>
-                    <span className="figure-hint__text" role="tooltip">
-                      {figure.hint}
+                  /* Le dernier mot reste collé au « ? » pour qu'il ne passe jamais seul à la ligne */
+                  <span className="figure-hint__keep">
+                    {figure.label.slice(figure.label.lastIndexOf(" ") + 1)}
+                    <span className="figure-hint">
+                      <button type="button" className="figure-hint__button" aria-label="Qu’est-ce que c’est ?">
+                        ?
+                      </button>
+                      <span className="figure-hint__text" role="tooltip">
+                        {figure.hint}
+                      </span>
                     </span>
                   </span>
                 )}
@@ -331,7 +335,7 @@ export default function FormationPage() {
       <section className="container page-section">
         <Link className="campus-teaser" href="/campus">
           <span className="campus-teaser__text">
-            <span className="eyebrow">Le campus</span>
+            <span className="eyebrow">Le site de Meaux</span>
             <strong>Découvrez les locaux en photos et en vidéos</strong>
             <span>Hall d’accueil, studio de tournage, salle de réalité virtuelle, souvenirs de la JPO 2026…</span>
           </span>

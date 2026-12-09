@@ -58,9 +58,6 @@ export function ProgrammeEvents() {
               </p>
             )}
           </div>
-          <Link className="button button--outline button--small" href="/itineraire#activites">
-            Composer
-          </Link>
         </article>
       ))}
     </div>

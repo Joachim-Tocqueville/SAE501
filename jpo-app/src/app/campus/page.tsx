@@ -6,7 +6,7 @@ import { Mascot } from "@/components/ui/mascot";
 import { PageIntro } from "@/components/ui/page-intro";
 
 export const metadata: Metadata = {
-  title: "Le campus | JPO BUT MMI",
+  title: "Le site de Meaux | JPO BUT MMI",
   description: "Les locaux du département MMI de l’IUT de Meaux en photos et en vidéos.",
 };
 
@@ -70,7 +70,7 @@ export default function CampusPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Le campus de Meaux"
+        eyebrow="Le site de Meaux"
         title="Découvrez les lieux où vous étudierez"
         description="Le hall, le studio de tournage, la salle de réalité virtuelle… Faites le tour des locaux du département MMI en photos et en vidéos, ou dans notre maquette 3D."
         action={{ label: "Lancer la visite 3D", href: "/visite-360" }}

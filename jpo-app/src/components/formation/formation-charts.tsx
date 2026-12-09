@@ -21,6 +21,15 @@ const internships = [
   { label: "3e année (formation initiale)", min: 12, max: 16 },
 ];
 
+// Salaire minimum d'un apprenti, en % du SMIC, selon l'âge et l'année du contrat
+// (Code du travail, art. D6222-26 ; à partir de 21 ans : ou le minimum de la convention collective s'il est plus élevé)
+const apprenticePay = [
+  { age: "Moins de 18 ans", percents: [27, 39, 55] },
+  { age: "18 à 20 ans", percents: [43, 51, 67] },
+  { age: "21 à 25 ans", percents: [53, 61, 78] },
+  { age: "26 ans et +", percents: [100, 100, 100] },
+];
+
 type Tip = { x: number; y: number; text: string } | null;
 
 /** « 4 semaines » ou « 8 à 12 semaines » */
@@ -63,6 +72,7 @@ export function FormationCharts() {
   const ticks = [0, 4, 8, 12, 16];
 
   return (
+    <>
     <div className="chart-grid">
       {/* 1. Répartition des heures */}
       <figure className="chart-card" onMouseLeave={hideTip}>
@@ -172,15 +182,9 @@ export function FormationCharts() {
             ))}
           </div>
         </div>
-        {/* Alternative au stage de 3e année : l'alternance, mise en avant */}
-        <div className="chart-callout">
-          <span className="chart-callout__badge">Recommandé</span>
-          <strong>Ou la 3e année en alternance</strong>
-          <p>
-            Au rythme d’1 semaine à l’IUT, 1 semaine en entreprise, avec un contrat d’apprentissage : une vraie
-            expérience professionnelle, un salaire et une formation financée.
-          </p>
-        </div>
+        <a className="range-chart__more" href="#alternance">
+          Ou la 3e année en alternance ↓
+        </a>
         <table className="visually-hidden">
           <caption>Durée des stages</caption>
           <tbody>
@@ -229,5 +233,51 @@ export function FormationCharts() {
         </div>
       )}
     </div>
+
+    {/* Alternative au stage de 3e année : l'alternance, dans un encadré à part */}
+    <aside className="chart-callout alternance" id="alternance">
+      <div className="alternance__intro">
+        <span className="chart-callout__badge">Recommandé</span>
+        <strong>Ou la 3e année en alternance</strong>
+        <p>
+          Avec un contrat d’apprentissage, vous êtes étudiant et salarié à la fois, au rythme de{" "}
+          <strong className="alternance__rhythm">1 semaine à l’IUT, 1 semaine en entreprise</strong>.
+        </p>
+        <ul className="alternance__perks">
+          <li>Formation gratuite : 0 € pour vous, payée par l’OPCO et l’employeur</li>
+          <li>5 semaines de congés payés</li>
+          <li>Une vraie expérience à mettre sur le CV</li>
+        </ul>
+      </div>
+
+      {/* Le salaire : selon l'âge et l'année du contrat */}
+      <div className="alternance__block">
+        <span className="alternance__title">Le salaire (en % du SMIC)</span>
+        <table className="alternance__pay-table">
+          <thead>
+            <tr>
+              <th scope="col">Âge</th>
+              <th scope="col">1re année</th>
+              <th scope="col">2e année</th>
+              <th scope="col">3e année</th>
+            </tr>
+          </thead>
+          <tbody>
+            {apprenticePay.map((row) => (
+              <tr key={row.age}>
+                <th scope="row">{row.age}</th>
+                {row.percents.map((percent, i) => (
+                  <td key={i}>{percent} %</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <span className="alternance__note">
+          Année = année du contrat d’apprentissage. Minimum légal : l’entreprise peut payer plus.
+        </span>
+      </div>
+    </aside>
+    </>
   );
 }

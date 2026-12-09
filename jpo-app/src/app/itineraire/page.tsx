@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { ItineraryPlanner } from "@/components/itinerary/itinerary-planner";
+import { NearbyMap } from "@/components/itinerary/nearby-map";
 import { Icon } from "@/components/ui/icon";
 import { Mascot } from "@/components/ui/mascot";
 import { PageIntro } from "@/components/ui/page-intro";
 
 export const metadata: Metadata = {
   title: "Infos pratiques | JPO BUT MMI",
-  description: "Venir à l’IUT de Meaux, horaires de la journée portes ouvertes, contacts du département MMI et itinéraire de visite.",
+  description: "Venir à l’IUT de Meaux, horaires de la journée portes ouvertes, adresses utiles du quartier et contacts du département MMI.",
 };
 
 /*
@@ -44,7 +44,7 @@ export default function ItineraryPage() {
       <PageIntro
         eyebrow="Infos pratiques"
         title="Préparez votre venue à Meaux"
-        description="Comment venir, quand venir, qui contacter… et un itinéraire personnalisé pour ne rien manquer de la journée."
+        description="Comment venir, quand venir, où manger dans le quartier et qui contacter."
         illustration={<Mascot variant="laptop" />}
       />
 
@@ -87,9 +87,15 @@ export default function ItineraryPage() {
         </div>
       </section>
 
-      {/* Itinéraire de visite */}
+      {/* Adresses utiles autour de l'IUT */}
       <section className="container page-section">
-        <ItineraryPlanner />
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">Autour de l’IUT</span>
+            <h2>Les bonnes adresses du quartier</h2>
+          </div>
+        </header>
+        <NearbyMap />
       </section>
 
       {/* Contacts */}

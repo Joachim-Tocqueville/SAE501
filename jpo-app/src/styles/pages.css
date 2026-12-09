@@ -372,8 +372,7 @@
   line-height: 1.5;
 }
 
-.checkbox-field input,
-.planner-stop input {
+.checkbox-field input {
   accent-color: var(--color-purple);
 }
 
@@ -827,80 +826,6 @@
   background: #00a19a;
 }
 
-.planner-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-}
-
-.planner-list .section-heading {
-  align-items: center;
-}
-
-.selection-count {
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.planner-stops {
-  display: grid;
-  gap: 10px;
-}
-
-.planner-stop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  cursor: pointer;
-}
-
-.planner-stop__time {
-  color: #4a44b0;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.planner-stop__details {
-  display: grid;
-  flex: 1;
-  gap: 5px;
-}
-
-.planner-stop__details strong {
-  font-size: 14px;
-}
-
-.planner-stop__details small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.planner-summary {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 15px;
-  border: 1px solid #d6eeeb;
-  border-radius: 10px;
-  background: #e5f5f2;
-}
-
-.planner-summary strong {
-  color: #267d74;
-  font-size: 16px;
-}
-
-.planner-summary span,
-.planner-summary small {
-  color: #4d6966;
-  font-size: 12px;
-}
-
 .campus-map {
   padding: 20px;
   border: 1px solid var(--color-line);
@@ -1086,8 +1011,7 @@
 
 @media (max-width: 800px) {
   .registration-layout,
-  .survey-layout,
-  .planner-layout {
+  .survey-layout {
     grid-template-columns: 1fr;
   }
 
@@ -1181,11 +1105,6 @@
 /* Programme : l'horaire glisse légèrement */
 .schedule-item:hover .schedule-time {
   transform: translateX(4px);
-}
-
-/* Infos pratiques : les étapes de l'itinéraire bougent moins (liste serrée) */
-.planner-stop:hover {
-  transform: translateY(-3px);
 }
 
 /* ===== Formation : galerie « Le campus en images » (photos + cases d’information) ===== */
@@ -2769,7 +2688,17 @@
 .intro-figure {
   display: flex;
   flex-direction: column-reverse;
+  /* chiffres alignés en haut, même si un libellé tient sur 2 lignes */
+  justify-content: flex-end;
   gap: 4px;
+}
+
+.figure-hint__keep {
+  white-space: nowrap;
+}
+
+.figure-hint__keep .figure-hint__text {
+  white-space: normal;
 }
 
 .intro-figure dd {
@@ -3963,6 +3892,142 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Lien du graphique des stages vers l'encadré alternance */
+.range-chart__more {
+  justify-self: start;
+  color: var(--color-mint);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.range-chart__more:hover,
+.range-chart__more:focus-visible {
+  text-decoration: underline;
+}
+
+/* ===== Formation : encadré alternance, à part sous les graphiques ===== */
+.alternance {
+  gap: 20px;
+  margin-top: 24px;
+  padding: 24px 28px;
+  scroll-margin-top: 96px;
+}
+
+.alternance__intro {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.alternance__intro > strong {
+  font-size: 20px;
+}
+
+.alternance__intro p {
+  font-size: 14px;
+}
+
+.alternance__block {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .alternance {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 899px) {
+  .alternance__block {
+    padding-top: 16px;
+    border-top: 1px solid #ffffff1f;
+  }
+}
+
+.alternance__title {
+  color: #4fd1c5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.alternance__note {
+  color: #c9c6e6;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Le rythme, mis en valeur dans la phrase */
+.chart-callout .alternance__rhythm {
+  color: #4fd1c5;
+  font-size: inherit;
+}
+
+/* Tableau des salaires (% du SMIC) */
+.alternance__pay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.alternance__pay-table th,
+.alternance__pay-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #ffffff1a;
+  text-align: center;
+}
+
+.alternance__pay-table thead th {
+  color: #c9c6e6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.alternance__pay-table thead th:first-child,
+.alternance__pay-table tbody th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.alternance__pay-table td {
+  color: #fbda26;
+  font-weight: 700;
+}
+
+.alternance__pay-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.alternance__perks {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #ffffff1f;
+  list-style: none;
+  font-size: 13px;
+}
+
+.alternance__perks li::before {
+  content: "✓";
+  margin-right: 8px;
+  color: #4fd1c5;
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .alternance__pay-table {
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 900px) {
   .admin-dashboard__layout {
     grid-template-columns: minmax(0, 1fr);
@@ -4018,5 +4083,291 @@
 
   .participant-manager__editor .participant-manager__actions {
     grid-column: auto;
+  }
+}
+
+/* ===== Infos pratiques : bonnes adresses autour de l'IUT, sur la carte ===== */
+.nearby {
+  display: grid;
+  gap: 18px;
+}
+
+.nearby__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nearby__chip {
+  --place-color: #4a44b0;
+  --place-soft: #eae9f5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-ink);
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.nearby__chip:hover {
+  border-color: var(--place-color);
+}
+
+.nearby__chip.is-active {
+  border-color: var(--place-color);
+  color: #fff;
+  background: var(--place-color);
+}
+
+.nearby__chip-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--place-color);
+  background: var(--place-soft);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.nearby__chip.is-active .nearby__chip-count {
+  color: var(--place-color);
+  background: #fff;
+}
+
+.nearby__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* La liste défile à côté de la carte (même hauteur) */
+.nearby__list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-height: 560px;
+  margin: 0;
+  padding: 4px 8px 4px 4px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: #c9c6e6 transparent;
+  scrollbar-width: thin;
+}
+
+/* Une adresse : bouton qui affiche le lieu sur la carte */
+.nearby-place {
+  --place-color: #4a44b0;
+  --place-soft: #eae9f5;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  color: var(--color-ink);
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Une couleur par catégorie (texte foncé sur fond clair : contraste AA) */
+.nearby-place--manger,
+.nearby__chip--manger {
+  --place-color: #c2410c;
+  --place-soft: #ffedd5;
+}
+
+.nearby-place--boulangerie,
+.nearby__chip--boulangerie {
+  --place-color: #8a6100;
+  --place-soft: #fdf3c4;
+}
+
+.nearby-place--courses,
+.nearby__chip--courses {
+  --place-color: #15803d;
+  --place-soft: #dcfce7;
+}
+
+.nearby-place--culture,
+.nearby__chip--culture {
+  --place-color: #4a44b0;
+  --place-soft: #eae9f5;
+}
+
+.nearby-place--balade,
+.nearby__chip--balade {
+  --place-color: #9d174d;
+  --place-soft: #fce7f3;
+}
+
+.nearby-place--sport,
+.nearby__chip--sport {
+  --place-color: #0369a1;
+  --place-soft: #e0f2fe;
+}
+
+.nearby-place--services,
+.nearby__chip--services {
+  --place-color: #475569;
+  --place-soft: #f1f5f9;
+}
+
+.nearby-place--transports,
+.nearby__chip--transports {
+  --place-color: #00726d;
+  --place-soft: #e0f4f3;
+}
+
+.nearby-place:hover {
+  border-color: var(--place-color);
+  transform: translateX(4px);
+}
+
+.nearby-place.is-active {
+  border-color: var(--place-color);
+  box-shadow: 0 0 0 2px var(--place-color), 0 10px 24px #1e1a5c1a;
+}
+
+.nearby-place__pin {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--place-color);
+  background: var(--place-soft);
+  transition: background 0.2s, color 0.2s;
+}
+
+.nearby-place.is-active .nearby-place__pin {
+  color: #fff;
+  background: var(--place-color);
+}
+
+.nearby-place__body {
+  display: grid;
+  gap: 3px;
+}
+
+.nearby-place__tag {
+  color: var(--place-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nearby-place__body strong {
+  font-size: 16px;
+}
+
+.nearby-place__text {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.nearby-place__address {
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* La carte reste visible pendant qu'on fait défiler la liste */
+.nearby__map {
+  position: sticky;
+  top: 96px;
+  height: 560px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: #eae9f5;
+}
+
+.nearby__map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.nearby__map-bar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 14px;
+  background: #ffffffee;
+  box-shadow: 0 8px 24px #1e1a5c26;
+  backdrop-filter: blur(6px);
+}
+
+.nearby__map-bar div {
+  display: grid;
+  gap: 1px;
+}
+
+.nearby__map-bar span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nearby__map-bar strong {
+  font-size: 16px;
+}
+
+.nearby__map-bar small {
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .nearby__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Sur mobile : la liste reprend sa hauteur normale */
+  .nearby__list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Sur mobile : la carte passe au-dessus de la liste */
+  .nearby__map {
+    position: relative;
+    top: auto;
+    order: -1;
+    height: 340px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nearby__map-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nearby__map-bar small {
+    text-align: left;
   }
 }
