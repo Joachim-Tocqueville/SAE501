@@ -23,7 +23,7 @@ export type Skill = {
 };
 
 /**
- * Cartes « Trois domaines » : un clic ouvre une fenêtre qui présente 1 ou 2 projets
+ * Cartes des domaines du parcours : un clic ouvre une fenêtre qui présente 1 ou 2 projets
  * concrets, avec des liens pour les visiter.
  */
 export function SkillCards({ skills }: { skills: Skill[] }) {
@@ -93,7 +93,7 @@ export function SkillCards({ skills }: { skills: Skill[] }) {
                       <img src={project.image} alt={`Aperçu : ${project.title}`} />
                     ) : (
                       <span className="project__placeholder" aria-hidden="true">
-                        <Icon name={skill.title === "3D" ? "cube" : skill.title === "Concevoir" ? "map" : "globe"} size={36} />
+                        <Icon name={skill.title === "Dispositifs interactifs" ? "cube" : "globe"} size={36} />
                       </span>
                     )}
                   </div>

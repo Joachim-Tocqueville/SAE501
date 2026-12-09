@@ -981,8 +981,21 @@
 
 /* Badge de date jaune (maquette) : pastille foncée pour rester visible */
 .event-pill .event-dot {
+  flex: 0 0 auto;
   background: #1e1a5c;
   animation: none;
+}
+
+.event-pill {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* Petits écrans : texte abrégé pour que le badge tienne sur une ligne */
+@media (max-width: 480px) {
+  .event-pill__long {
+    display: none;
+  }
 }
 
 /* En-tête sur écran moyen (6 liens + 2 boutons) : on cache le nom complet à côté du logo

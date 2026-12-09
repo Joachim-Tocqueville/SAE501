@@ -7,7 +7,11 @@ export function HomeHero() {
       <div className="hero-content">
         <span className="event-pill">
           <span className="event-dot" />
-          JPO BUT MMI · Samedi 30 janvier 2027
+          {/* Texte complet sur grand écran, abrégé (« JPO · 30 janvier 2027 ») sur petit écran */}
+          <span>
+            JPO<span className="event-pill__long"> BUT MMI</span> · <span className="event-pill__long">Samedi </span>30
+            janvier 2027
+          </span>
         </span>
         <h1>Découvrez le BUT MMI à l’IUT de Meaux</h1>
         <p className="hero-description">
@@ -45,7 +49,7 @@ export function HomeHero() {
       <div className="hero-visual hero-visual--video">
         <iframe
           className="hero-video"
-          src="https://www.youtube-nocookie.com/embed/OU2niH-FJI4?autoplay=1&mute=1"
+          src="https://www.youtube-nocookie.com/embed/OU2niH-FJI4"
           title="YouTube video player"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"

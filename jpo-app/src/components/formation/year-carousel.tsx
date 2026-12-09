@@ -11,6 +11,8 @@ export type YearSlide = {
   text: string;
   subjects: string[];
   extras: string[];
+  /** Encadré mis en avant sous les infos pratiques (optionnel) */
+  highlight?: { badge: string; title: string; text: string };
 };
 
 export function YearCarousel({ years }: { years: YearSlide[] }) {
@@ -96,6 +98,14 @@ export function YearCarousel({ years }: { years: YearSlide[] }) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {/* Encadré mis en avant (ex. l'alternance en 3e année) */}
+                {item.highlight && (
+                  <div className="year-highlight">
+                    <span className="year-highlight__badge">{item.highlight.badge}</span>
+                    <strong>{item.highlight.title}</strong>
+                    <p>{item.highlight.text}</p>
+                  </div>
                 )}
               </div>
               <div className="year-slide__program">

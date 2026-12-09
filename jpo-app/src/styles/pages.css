@@ -1967,7 +1967,7 @@
 /* ===== Formation : cartes « Trois domaines » (clic = fenêtre des projets) ===== */
 .skill-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -3385,4 +3385,109 @@
   .access-map {
     min-height: 280px;
   }
+}
+
+/* ===== Formation : encadré mis en avant dans le carrousel (alternance en 3e année) ===== */
+.year-highlight {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-left: 4px solid var(--color-mint);
+  border-radius: 0 16px 16px 0;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 0%, #00a19a59 0%, #00a19a00 60%),
+    linear-gradient(120deg, #1e1a5c, #2f2a85);
+}
+
+.year-highlight__badge {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #fbda26;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.year-highlight strong {
+  font-size: 18px;
+}
+
+.year-highlight p {
+  margin: 0;
+  color: #e0deef;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ===== Petits « ? » des chiffres clés sur mobile =====
+   Sur petit écran, la bulle s'affiche en bas de l'écran, sur toute la largeur,
+   pour ne jamais sortir de l'écran à gauche ou à droite. */
+@media (max-width: 700px) {
+  .figure-hint {
+    position: static;
+  }
+
+  .figure-hint__button {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .figure-hint__text {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: auto;
+    padding: 16px 18px;
+    font-size: 14px;
+    transform: translateY(12px);
+  }
+
+  .figure-hint__text::after {
+    display: none;
+  }
+
+  .figure-hint:hover .figure-hint__text,
+  .figure-hint:focus-within .figure-hint__text {
+    transform: none;
+  }
+}
+
+/* Graphique des stages : encadré « alternance » sous les barres */
+.chart-callout {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--color-mint);
+  border-radius: 0 12px 12px 0;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 100% 0%, #00a19a59 0%, #00a19a00 60%),
+    linear-gradient(120deg, #1e1a5c, #2f2a85);
+}
+
+.chart-callout__badge {
+  justify-self: start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #1e1a5c;
+  background: #fbda26;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chart-callout strong {
+  font-size: 16px;
+}
+
+.chart-callout p {
+  margin: 0;
+  color: #e0deef;
+  font-size: 13px;
+  line-height: 1.5;
 }

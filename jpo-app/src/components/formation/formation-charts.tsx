@@ -172,6 +172,15 @@ export function FormationCharts() {
             ))}
           </div>
         </div>
+        {/* Alternative au stage de 3e année : l'alternance, mise en avant */}
+        <div className="chart-callout">
+          <span className="chart-callout__badge">Recommandé</span>
+          <strong>Ou la 3e année en alternance</strong>
+          <p>
+            Au rythme d’1 semaine à l’IUT, 1 semaine en entreprise, avec un contrat d’apprentissage : une vraie
+            expérience professionnelle, un salaire et une formation financée.
+          </p>
+        </div>
         <table className="visually-hidden">
           <caption>Durée des stages</caption>
           <tbody>

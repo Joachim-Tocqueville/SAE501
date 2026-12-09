@@ -7,12 +7,12 @@ import { YearCarousel } from "@/components/formation/year-carousel";
 import { Icon } from "@/components/ui/icon";
 import { PageIntro } from "@/components/ui/page-intro";
 
-// Les 3 domaines : un clic sur une carte ouvre les projets réellement menés par les étudiants
+// Les 2 domaines du parcours : un clic sur une carte ouvre les projets réellement menés par les étudiants
 const skills: Skill[] = [
   {
     number: "01",
-    title: "Développer",
-    description: "Créer des sites, applications et expériences numériques accessibles.",
+    title: "Développement web",
+    description: "Créer des sites et des applications web, de l’interface (front-end) jusqu’au serveur et aux données (back-end).",
     image: "/images/developper-code.jpg",
     projects: [
       {
@@ -29,26 +29,8 @@ const skills: Skill[] = [
   },
   {
     number: "02",
-    title: "Concevoir",
-    description: "Imaginer des interfaces, des identités visuelles et des contenus multimédias.",
-    image: "/images/concevoir-maquette.jpg",
-    projects: [
-      {
-        title: "La charte graphique et le logo MMI",
-        tag: "SAÉ 501",
-        text: "Couleurs, typographie, composants et plusieurs pistes de logo pour le département, réalisés dans Figma.",
-      },
-      {
-        title: "Les maquettes du site",
-        tag: "SAÉ 501",
-        text: "Écrans mobile et desktop pour les visiteurs, et un back-office pour les administrateurs, conçus avant le développement.",
-      },
-    ],
-  },
-  {
-    number: "03",
-    title: "3D",
-    description: "Modéliser des espaces et créer des expériences immersives et interactives.",
+    title: "Dispositifs interactifs",
+    description: "Concevoir des expériences 3D, immersives et interactives : maquettes 3D, réalité virtuelle, sites animés.",
     image: "/images/salle-311-3d.jpg",
     projects: [
       {
@@ -144,9 +126,9 @@ const years = [
   },
   {
     year: "3e année",
-    tag: "Alternance ou formation initiale",
+    tag: "Alternance recommandée",
     title: "Réaliser des projets professionnels",
-    text: "La dernière année se fait au choix en alternance, en entreprise, ou en formation initiale avec un long stage.",
+    text: "La dernière année se fait en alternance, entre l’IUT et l’entreprise, ou en formation initiale avec un long stage.",
     subjects: [
       "Développement web avancé",
       "Dispositifs interactifs",
@@ -155,7 +137,10 @@ const years = [
       "Portfolio",
       "Entrepreneuriat et veille",
     ],
-    extras: ["Stage de 12 à 16 semaines en formation initiale"],
+    extras: [
+      "Stage de 12 à 16 semaines en formation initiale",
+      "Alternance possible, et même recommandée : 1 semaine à l’IUT, 1 semaine en entreprise",
+    ],
   },
 ];
 
@@ -233,8 +218,8 @@ export default function FormationPage() {
       <section className="container page-section">
         <header className="section-heading">
           <div>
-            <span className="eyebrow">Les compétences</span>
-            <h2>Trois domaines, un même projet</h2>
+            <span className="eyebrow">Le parcours</span>
+            <h2>Deux domaines, un même parcours</h2>
           </div>
         </header>
         <SkillCards skills={skills} />
