@@ -1,9 +1,31 @@
 import { CountUp } from "@/components/ui/count-up";
 import { Icon } from "@/components/ui/icon";
 
+/*
+ * Vidéo provisoire (JPO 2025, campus de Meaux), en attendant le contenu définitif.
+ * Lecture auto = obligatoirement muette ; « loop » demande de répéter l'id dans « playlist ».
+ */
+const VIDEO_ID = "OU2niH-FJI4";
+const VIDEO_SRC =
+  `https://www.youtube-nocookie.com/embed/${VIDEO_ID}` +
+  `?autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}&controls=0&playsinline=1&disablekb=1&rel=0&iv_load_policy=3`;
+
 export function HomeHero() {
   return (
     <section className="hero" id="accueil">
+      {/* Vidéo en fond (muette, en boucle, non cliquable) + dégradé pour lire le texte */}
+      <div className="hero-bg" aria-hidden="true">
+        <iframe
+          className="hero-bg__video"
+          src={VIDEO_SRC}
+          title="Vidéo de fond : le campus de Meaux"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          tabIndex={-1}
+        />
+        <div className="hero-bg__shade" />
+      </div>
+
       <div className="hero-content">
         <span className="event-pill">
           <span className="event-dot" />
@@ -15,8 +37,8 @@ export function HomeHero() {
         </span>
         <h1>Découvrez le BUT MMI à l’IUT de Meaux</h1>
         <p className="hero-description">
-          Programme en direct, visite virtuelle 360° des locaux, itinéraire
-          personnalisé : préparez votre venue ou visitez le département depuis
+          Programme en direct, visite virtuelle 360° des locaux, infos
+          pratiques : préparez votre venue ou visitez le département depuis
           chez vous.
         </p>
         <div className="hero-actions">
@@ -43,18 +65,6 @@ export function HomeHero() {
             <span>activités aujourd’hui</span>
           </div>
         </div>
-      </div>
-
-      {/* Vidéo provisoire, en attendant le contenu définitif */}
-      <div className="hero-visual hero-visual--video">
-        <iframe
-          className="hero-video"
-          src="https://www.youtube-nocookie.com/embed/OU2niH-FJI4"
-          title="YouTube video player"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
       </div>
     </section>
   );
