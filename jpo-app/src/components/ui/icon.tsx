@@ -24,7 +24,10 @@ type IconName =
   | "eye"
   | "trash"
   | "pen"
-  | "pause";
+  | "pause"
+  | "search"
+  | "close"
+  | "sidebar";
 
 const paths: Record<IconName, ReactNode> = {
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
@@ -54,6 +57,19 @@ const paths: Record<IconName, ReactNode> = {
   ),
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   pause: <path d="M9 6v12M15 6v12" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9.5 4v16" />
+    </>
+  ),
   pen: <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />,
   info: (
     <>

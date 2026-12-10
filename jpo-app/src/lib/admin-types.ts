@@ -86,3 +86,18 @@ export function isParticipantAdminDTO(value: unknown): value is ParticipantAdmin
       (Array.isArray(value.ateliers) && value.ateliers.every(isEventDTO)))
   );
 }
+
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  ACCUEIL: "Accueil",
+  PRESENTATION: "Présentation",
+  ATELIER: "Atelier",
+  VISITE: "Visite",
+  DEMO: "Démonstration",
+  RENCONTRE: "Rencontre",
+};
+
+/** Taux de remplissage d'un atelier (0 à 1), ou null si la capacité est illimitée */
+export function fillRate(event: EventDTO) {
+  if (event.capaciteMax === null || event.capaciteMax <= 0) return null;
+  return Math.min(event.nombreInscrits / event.capaciteMax, 1);
+}

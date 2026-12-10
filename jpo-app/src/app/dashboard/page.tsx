@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { DashboardStats } from "@/components/admin/dashboard-stats";
 import { EventManager } from "@/components/admin/event-manager";
 import { ParticipantManager } from "@/components/admin/participant-manager";
 import { Icon } from "@/components/ui/icon";
@@ -26,7 +27,7 @@ type DashboardData = {
 const dashboardSections = [
   { id: "statistics", label: "Statistiques", icon: "chart" },
   { id: "events", label: "Événements", icon: "calendar" },
-  { id: "users", label: "Gestion des utilisateurs", icon: "users" },
+  { id: "users", label: "Utilisateurs", icon: "users" },
 ] as const;
 
 type DashboardSection = (typeof dashboardSections)[number]["id"];
@@ -46,16 +47,6 @@ const sectionContent: Record<DashboardSection, { title: string; description: str
   },
 };
 
-function getAtelierCapacityLabel(atelier: EventDTO) {
-  const inscrits = `${atelier.nombreInscrits} inscrit${atelier.nombreInscrits === 1 ? "" : "s"}`;
-  if (atelier.capaciteMax === null) {
-    return `${inscrits} · capacité illimitée`;
-  }
-
-  const placesRestantes = atelier.placesRestantes ?? 0;
-  return `${inscrits} · ${placesRestantes} place${placesRestantes === 1 ? "" : "s"} restante${placesRestantes === 1 ? "" : "s"}`;
-}
-
 export default function DashboardPage() {
   const role = useSyncExternalStore(
     subscribeAuthSession,
@@ -66,6 +57,7 @@ export default function DashboardPage() {
   const [loadedAt, setLoadedAt] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [activeSection, setActiveSection] = useState<DashboardSection>("statistics");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   function updateAteliers(ateliers: EventDTO[]) {
     setData((current) => (current ? { ...current, ateliers } : current));
@@ -134,151 +126,134 @@ export default function DashboardPage() {
     return () => controller.abort();
   }, [role]);
 
-  const upcomingAteliers =
-    data && loadedAt !== null
-      ? data.ateliers
-          .filter((atelier) => new Date(atelier.dateDebut).getTime() >= loadedAt)
-          .slice(0, 3)
-      : [];
+  const counts: Record<DashboardSection, number | null> = {
+    statistics: null,
+    events: data ? data.ateliers.length : null,
+    users: data ? data.participants.length : null,
+  };
 
-  return (
-    <section className="container page-section admin-dashboard">
-      <span className="eyebrow">Espace administrateur</span>
-      <h1>Tableau de bord</h1>
-      {role === "loading" ? (
+  if (role === "loading") {
+    return (
+      <section className="container page-section admin-gate">
         <p role="status">Vérification de la session…</p>
-      ) : role !== "ADMIN" ? (
-        <div className="admin-dashboard__message">
+      </section>
+    );
+  }
+
+  if (role !== "ADMIN") {
+    return (
+      <section className="container page-section admin-gate">
+        <div className="admin-gate__card">
+          <span className="admin-gate__icon">
+            <Icon name="lock" size={24} />
+          </span>
+          <h1>Espace administrateur</h1>
           <p role="alert">Cette page est réservée aux administrateurs.</p>
           <Link className="button button--primary" href="/inscription#connexion">
             Se reconnecter
           </Link>
         </div>
-      ) : (
-        <div className="admin-dashboard__layout">
-          <aside className="admin-dashboard__sidebar">
-            <nav aria-label="Menu du dashboard">
-              {dashboardSections.map((section) => (
-                <button
-                  className={
-                    activeSection === section.id
-                      ? "admin-dashboard__nav-link is-active"
-                      : "admin-dashboard__nav-link"
-                  }
-                  type="button"
-                  aria-current={activeSection === section.id ? "page" : undefined}
-                  key={section.id}
-                  onClick={() => setActiveSection(section.id)}
-                >
-                  <Icon name={section.icon} size={19} />
-                  <span>{section.label}</span>
-                </button>
-              ))}
-            </nav>
-            <Link className="admin-dashboard__back" href="/">
-              <Icon name="arrowLeft" size={18} />
-              Retour au site
-            </Link>
-          </aside>
+      </section>
+    );
+  }
 
-          <div className="admin-dashboard__content">
-            <header className="admin-dashboard__content-heading">
-              <h2>{sectionContent[activeSection].title}</h2>
-              <p>{sectionContent[activeSection].description}</p>
-            </header>
-            {errorMessage ? (
-              <p className="form-message form-message--error" role="alert">
-                {errorMessage}
-              </p>
-            ) : data ? (
-              <>
-                {activeSection === "statistics" && (
-                  <>
-                    <div className="admin-dashboard__stats">
-                      <article className="admin-dashboard__stat">
-                        <span>Participants</span>
-                        <strong>{data.participants.length}</strong>
-                      </article>
-                      <article className="admin-dashboard__stat">
-                        <span>Comptes à confirmer</span>
-                        <strong>
-                          {data.participants.filter((participant) => participant.verifier !== true).length}
-                        </strong>
-                      </article>
-                      <article className="admin-dashboard__stat">
-                        <span>Ateliers</span>
-                        <strong>{data.ateliers.length}</strong>
-                      </article>
-                      <article className="admin-dashboard__stat">
-                        <span>Inscriptions aux ateliers</span>
-                        <strong>
-                          {data.ateliers.reduce((total, atelier) => total + atelier.nombreInscrits, 0)}
-                        </strong>
-                      </article>
-                      <article className="admin-dashboard__stat">
-                        <span>Ateliers complets</span>
-                        <strong>
-                          {data.ateliers.filter(
-                            (atelier) => atelier.capaciteMax !== null && atelier.placesRestantes === 0,
-                          ).length}
-                        </strong>
-                      </article>
-                      <article className="admin-dashboard__stat">
-                        <span>Places restantes (ateliers à capacité limitée)</span>
-                        <strong>
-                          {data.ateliers.reduce(
-                            (total, atelier) => total + (atelier.placesRestantes ?? 0),
-                            0,
-                          )}
-                        </strong>
-                      </article>
-                    </div>
-                    <section
-                      className="admin-dashboard__events"
-                      aria-labelledby="upcoming-events-heading"
-                    >
-                      <h3 id="upcoming-events-heading">Prochains ateliers</h3>
-                      {upcomingAteliers.length > 0 ? (
-                        <ul>
-                          {upcomingAteliers.map((atelier) => (
-                            <li key={atelier.id}>
-                              <div>
-                                <strong>{atelier.titre}</strong>
-                                <time dateTime={atelier.dateDebut}>
-                                  {new Date(atelier.dateDebut).toLocaleString("fr-FR", {
-                                    dateStyle: "medium",
-                                    timeStyle: "short",
-                                  })}
-                                </time>
-                              </div>
-                              <span>{getAtelierCapacityLabel(atelier)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>Aucun atelier à venir.</p>
-                      )}
-                    </section>
-                  </>
-                )}
-                {activeSection === "events" && (
-                  <EventManager events={data.ateliers} onEventsChange={updateAteliers} />
-                )}
-                {activeSection === "users" && (
-                  <ParticipantManager
-                    participants={data.participants}
-                    onParticipantsChange={(participants) =>
-                      setData((current) => (current ? { ...current, participants } : current))
-                    }
-                  />
-                )}
-              </>
-            ) : (
-              <p role="status">Chargement des données du dashboard…</p>
-            )}
+  return (
+    <div className={sidebarOpen ? "dash" : "dash is-collapsed"}>
+      <aside className="dash-side" id="dash-sidebar">
+        <div className="dash-side__brand">
+          <button
+            className="dash-side__toggle"
+            type="button"
+            aria-expanded={sidebarOpen}
+            aria-controls="dash-sidebar"
+            aria-label={sidebarOpen ? "Replier le menu" : "Déplier le menu"}
+            title={sidebarOpen ? "Replier le menu" : "Déplier le menu"}
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            <Icon name="sidebar" size={20} />
+          </button>
+          <div className="dash-side__label">
+            <strong>Tableau de bord</strong>
+            <span>BUT MMI · IUT de Meaux</span>
           </div>
         </div>
-      )}
-    </section>
+        <nav className="dash-side__nav" aria-label="Menu du dashboard">
+          {dashboardSections.map((section) => (
+            <button
+              className={activeSection === section.id ? "dash-side__link is-active" : "dash-side__link"}
+              type="button"
+              aria-current={activeSection === section.id ? "page" : undefined}
+              aria-label={sidebarOpen ? undefined : section.label}
+              title={sidebarOpen ? undefined : section.label}
+              key={section.id}
+              onClick={() => setActiveSection(section.id)}
+            >
+              <Icon name={section.icon} size={19} />
+              <span className="dash-side__label">{section.label}</span>
+              {counts[section.id] !== null && <em>{counts[section.id]}</em>}
+            </button>
+          ))}
+        </nav>
+        <Link
+          className="dash-side__back"
+          href="/"
+          aria-label={sidebarOpen ? undefined : "Retour au site"}
+          title={sidebarOpen ? undefined : "Retour au site"}
+        >
+          <Icon name="arrowLeft" size={18} />
+          <span className="dash-side__label">Retour au site</span>
+        </Link>
+      </aside>
+
+      <div className="dash-main">
+        <header className="dash-head">
+          <div>
+            <span className="dash-head__eyebrow">Espace administrateur</span>
+            <h1>{sectionContent[activeSection].title}</h1>
+            <p>{sectionContent[activeSection].description}</p>
+          </div>
+          {loadedAt !== null && (
+            <span className="dash-head__sync">
+              <Icon name="clock" size={14} />
+              Mis à jour à{" "}
+              {new Date(loadedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+            </span>
+          )}
+        </header>
+
+        {errorMessage ? (
+          <p className="form-message form-message--error" role="alert">
+            {errorMessage}
+          </p>
+        ) : data && loadedAt !== null ? (
+          <>
+            {activeSection === "statistics" && (
+              <DashboardStats
+                participants={data.participants}
+                ateliers={data.ateliers}
+                loadedAt={loadedAt}
+                onOpenSection={setActiveSection}
+              />
+            )}
+            {activeSection === "events" && (
+              <EventManager events={data.ateliers} onEventsChange={updateAteliers} />
+            )}
+            {activeSection === "users" && (
+              <ParticipantManager
+                participants={data.participants}
+                onParticipantsChange={(participants) =>
+                  setData((current) => (current ? { ...current, participants } : current))
+                }
+              />
+            )}
+          </>
+        ) : (
+          <div className="dash-loading" role="status">
+            <span className="dash-loading__spinner" aria-hidden="true" />
+            Chargement des données du dashboard…
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

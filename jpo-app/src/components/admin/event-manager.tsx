@@ -1,17 +1,16 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { EVENT_TYPES, isEventDTO, type EventDTO, type EventType } from "@/lib/admin-types";
+import { Icon } from "@/components/ui/icon";
+import {
+  EVENT_TYPE_LABELS,
+  EVENT_TYPES,
+  fillRate,
+  isEventDTO,
+  type EventDTO,
+  type EventType,
+} from "@/lib/admin-types";
 import { clearAuthSession, readAuthSession } from "@/lib/auth-session";
-
-const eventTypeLabels: Record<EventType, string> = {
-  ACCUEIL: "Accueil",
-  PRESENTATION: "Présentation",
-  ATELIER: "Atelier",
-  VISITE: "Visite",
-  DEMO: "Démonstration",
-  RENCONTRE: "Rencontre",
-};
 
 type EventEditor = {
   key: number;
@@ -82,6 +81,7 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
   const [busyAction, setBusyAction] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [typeFilter, setTypeFilter] = useState<EventType | "ALL">("ALL");
   const editorKey = useRef(0);
 
   function openEditor(event: EventDTO | null) {
@@ -252,24 +252,55 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
     }
   }
 
+  const typesInUse = EVENT_TYPES.filter((type) => events.some((event) => event.type === type));
+  const visibleEvents = typeFilter === "ALL" ? events : events.filter((event) => event.type === typeFilter);
+
   return (
-    <section className="event-manager" aria-labelledby="event-manager-heading">
-      <div className="event-manager__heading">
+    <section className="dash-card event-manager" aria-labelledby="event-manager-heading">
+      <div className="dash-toolbar">
         <div>
-          <h2 id="event-manager-heading">Gestion des événements</h2>
-          <p>Créer, consulter, modifier ou supprimer les ateliers de la JPO.</p>
+          <h2 id="event-manager-heading">Ateliers et événements</h2>
+          <p>
+            {events.length} événement{events.length > 1 ? "s" : ""} · cliquez sur le crayon pour voir le détail
+            ou modifier.
+          </p>
         </div>
         <button
-          className="button button--primary"
+          className="button button--primary button--small"
           type="button"
           disabled={busyAction !== ""}
           onClick={() => openEditor(null)}
         >
+          <Icon name="plus" size={16} />
           Créer un événement
         </button>
       </div>
 
-      {errorMessage && (
+      {typesInUse.length > 1 && (
+        <div className="dash-chips" role="group" aria-label="Filtrer par type">
+          <button
+            type="button"
+            className={typeFilter === "ALL" ? "dash-chip is-active" : "dash-chip"}
+            aria-pressed={typeFilter === "ALL"}
+            onClick={() => setTypeFilter("ALL")}
+          >
+            Tous <em>{events.length}</em>
+          </button>
+          {typesInUse.map((type) => (
+            <button
+              type="button"
+              key={type}
+              className={typeFilter === type ? "dash-chip is-active" : "dash-chip"}
+              aria-pressed={typeFilter === type}
+              onClick={() => setTypeFilter(type)}
+            >
+              {EVENT_TYPE_LABELS[type]} <em>{events.filter((event) => event.type === type).length}</em>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {errorMessage && !editor && (
         <p className="form-message form-message--error" role="alert">
           {errorMessage}
         </p>
@@ -280,136 +311,236 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
         </p>
       )}
 
-      {events.length > 0 ? (
-        <ul className="event-manager__list">
-          {events.map((event) => (
-            <li className="event-manager__item" key={event.id}>
-              <div className="event-manager__details">
-                <strong>{event.titre}</strong>
-                <span>
-                  {eventTypeLabels[event.type]} · {formatEventDate(event.dateDebut)}
-                </span>
-                <span>{getEventCapacityLabel(event)}</span>
-              </div>
-              <div className="event-manager__actions">
-                <button
-                  className="button button--outline button--small"
-                  type="button"
-                  disabled={busyAction !== ""}
-                  onClick={() => void loadEvent(event.id)}
-                >
-                  {busyAction === `detail-${event.id}` ? "Chargement…" : "Détails / modifier"}
-                </button>
-                <button
-                  className="button button--danger button--small"
-                  type="button"
-                  disabled={busyAction !== ""}
-                  onClick={() => void deleteEvent(event)}
-                >
-                  {busyAction === `delete-${event.id}` ? "Suppression…" : "Supprimer"}
-                </button>
-              </div>
-            </li>
-          ))}
+      {visibleEvents.length > 0 ? (
+        <ul className="event-list">
+          {visibleEvents.map((event) => {
+            const rate = fillRate(event);
+            const level = rate === null ? "none" : rate >= 1 ? "full" : rate >= 0.75 ? "high" : "ok";
+            return (
+              <li className="event-row" key={event.id}>
+                <time className="event-row__when" dateTime={event.dateDebut}>
+                  <strong>{formatTime(event.dateDebut)}</strong>
+                  <span>{formatTime(event.dateFin)}</span>
+                </time>
+                <div className="event-row__main">
+                  <div className="event-row__title">
+                    <span className={`dash-type dash-type--${event.type.toLowerCase()}`}>
+                      {EVENT_TYPE_LABELS[event.type]}
+                    </span>
+                    <strong>{event.titre}</strong>
+                  </div>
+                  <span className="event-row__meta">
+                    <Icon name="calendar" size={13} />
+                    {formatEventDate(event.dateDebut)}
+                    {event.lieu && (
+                      <>
+                        <Icon name="pin" size={13} />
+                        {event.lieu}
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className="event-row__capacity">
+                  <span>{getEventCapacityLabel(event)}</span>
+                  {rate !== null ? (
+                    <div className={`dash-bar dash-bar--${level}`} aria-hidden="true">
+                      <span style={{ width: `${Math.max(rate * 100, 2)}%` }} />
+                    </div>
+                  ) : (
+                    <span className="event-row__unlimited">Capacité illimitée</span>
+                  )}
+                </div>
+                <div className="event-row__actions">
+                  <button
+                    className="dash-icon-button"
+                    type="button"
+                    disabled={busyAction !== ""}
+                    onClick={() => void loadEvent(event.id)}
+                    aria-label={`Voir et modifier ${event.titre}`}
+                    title="Détails / modifier"
+                  >
+                    {busyAction === `detail-${event.id}` ? (
+                      <span className="dash-loading__spinner" />
+                    ) : (
+                      <Icon name="pen" size={17} />
+                    )}
+                  </button>
+                  <button
+                    className="dash-icon-button dash-icon-button--danger"
+                    type="button"
+                    disabled={busyAction !== ""}
+                    onClick={() => void deleteEvent(event)}
+                    aria-label={`Supprimer ${event.titre}`}
+                    title="Supprimer"
+                  >
+                    {busyAction === `delete-${event.id}` ? (
+                      <span className="dash-loading__spinner" />
+                    ) : (
+                      <Icon name="trash" size={17} />
+                    )}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : (
-        <p>Aucun événement n’est encore créé.</p>
+        <div className="dash-empty dash-empty--box">
+          <Icon name="calendar" size={26} />
+          <p>{events.length === 0 ? "Aucun événement n’est encore créé." : "Aucun événement de ce type."}</p>
+        </div>
       )}
 
       {editor && (
-        <section className="event-editor" aria-labelledby="event-editor-heading">
-          <h3 id="event-editor-heading">
-            {editor.event ? `Modifier : ${editor.event.titre}` : "Nouvel événement"}
-          </h3>
-          <form className="event-editor__form" key={editor.key} onSubmit={saveEvent}>
-            <div className="event-editor__grid">
-              <label className="form-field">
-                <span>Titre</span>
-                <input name="titre" defaultValue={editor.event?.titre ?? ""} maxLength={150} required />
-              </label>
-              <label className="form-field">
-                <span>Type</span>
-                <select name="type" defaultValue={editor.event?.type ?? ""} required>
-                  <option value="" disabled>
-                    Choisissez un type
-                  </option>
-                  {EVENT_TYPES.map((type) => (
-                    <option value={type} key={type}>
-                      {eventTypeLabels[type]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="form-field">
-                <span>Date et heure de début</span>
-                <input
-                  name="dateDebut"
-                  type="datetime-local"
-                  defaultValue={toDateTimeInput(editor.event?.dateDebut)}
-                  required
-                />
-              </label>
-              <label className="form-field">
-                <span>Date et heure de fin</span>
-                <input
-                  name="dateFin"
-                  type="datetime-local"
-                  defaultValue={toDateTimeInput(editor.event?.dateFin)}
-                  required
-                />
-              </label>
-              <label className="form-field">
-                <span>Lieu</span>
-                <input name="lieu" defaultValue={editor.event?.lieu ?? ""} maxLength={150} />
-              </label>
-              <label className="form-field">
-                <span>Capacité maximale (vide = illimitée)</span>
-                <input
-                  name="capaciteMax"
-                  type="number"
-                  min={1}
-                  step={1}
-                  defaultValue={editor.event?.capaciteMax ?? ""}
-                />
-              </label>
-              <label className="form-field event-editor__description">
-                <span>Description</span>
-                <textarea
-                  name="description"
-                  defaultValue={editor.event?.description ?? ""}
-                  maxLength={2000}
-                />
-              </label>
-            </div>
-            <div className="event-editor__actions">
-              <button className="button button--primary" type="submit" disabled={busyAction !== ""}>
-                {busyAction === "save"
-                  ? "Enregistrement…"
-                  : editor.event
-                    ? "Enregistrer les modifications"
-                    : "Créer l’événement"}
-              </button>
+        <div
+          className="dash-drawer"
+          onKeyDown={(keyEvent) => {
+            if (keyEvent.key === "Escape" && busyAction === "") setEditor(null);
+          }}
+        >
+          <button
+            className="dash-drawer__backdrop"
+            type="button"
+            aria-label="Fermer le formulaire"
+            tabIndex={-1}
+            onClick={() => busyAction === "" && setEditor(null)}
+          />
+          <section
+            className="dash-drawer__panel event-editor"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-editor-heading"
+          >
+            <header className="dash-drawer__head">
+              <div>
+                <span className="dash-head__eyebrow">{editor.event ? "Modifier" : "Nouveau"}</span>
+                <h3 id="event-editor-heading">{editor.event ? editor.event.titre : "Nouvel événement"}</h3>
+                {editor.event && (
+                  <p>
+                    {getEventCapacityLabel(editor.event)}
+                  </p>
+                )}
+              </div>
               <button
-                className="button button--outline"
+                className="dash-icon-button"
                 type="button"
+                aria-label="Fermer"
                 disabled={busyAction !== ""}
                 onClick={() => setEditor(null)}
               >
-                Annuler
+                <Icon name="close" size={18} />
               </button>
-            </div>
-          </form>
-        </section>
+            </header>
+            <form className="event-editor__form" key={editor.key} onSubmit={saveEvent}>
+              <div className="event-editor__grid">
+                <label className="form-field event-editor__full">
+                  <span>Titre</span>
+                  <input
+                    name="titre"
+                    defaultValue={editor.event?.titre ?? ""}
+                    maxLength={150}
+                    required
+                    autoFocus
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Type</span>
+                  <select name="type" defaultValue={editor.event?.type ?? ""} required>
+                    <option value="" disabled>
+                      Choisissez un type
+                    </option>
+                    {EVENT_TYPES.map((type) => (
+                      <option value={type} key={type}>
+                        {EVENT_TYPE_LABELS[type]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="form-field">
+                  <span>Lieu</span>
+                  <input name="lieu" defaultValue={editor.event?.lieu ?? ""} maxLength={150} />
+                </label>
+                <label className="form-field">
+                  <span>Début</span>
+                  <input
+                    name="dateDebut"
+                    type="datetime-local"
+                    defaultValue={toDateTimeInput(editor.event?.dateDebut)}
+                    required
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Fin</span>
+                  <input
+                    name="dateFin"
+                    type="datetime-local"
+                    defaultValue={toDateTimeInput(editor.event?.dateFin)}
+                    required
+                  />
+                </label>
+                <label className="form-field event-editor__full">
+                  <span>Capacité maximale</span>
+                  <input
+                    name="capaciteMax"
+                    type="number"
+                    min={1}
+                    step={1}
+                    placeholder="Laisser vide pour une capacité illimitée"
+                    defaultValue={editor.event?.capaciteMax ?? ""}
+                  />
+                </label>
+                <label className="form-field event-editor__full">
+                  <span>Description</span>
+                  <textarea
+                    name="description"
+                    defaultValue={editor.event?.description ?? ""}
+                    maxLength={2000}
+                    rows={6}
+                  />
+                </label>
+              </div>
+              {errorMessage && (
+                <p className="form-message form-message--error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+              <div className="event-editor__actions">
+                <button
+                  className="button button--outline"
+                  type="button"
+                  disabled={busyAction !== ""}
+                  onClick={() => setEditor(null)}
+                >
+                  Annuler
+                </button>
+                <button className="button button--primary" type="submit" disabled={busyAction !== ""}>
+                  {busyAction === "save"
+                    ? "Enregistrement…"
+                    : editor.event
+                      ? "Enregistrer"
+                      : "Créer l’événement"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
       )}
     </section>
   );
 }
 
+function formatTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "--:--"
+    : date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+}
+
 function getEventCapacityLabel(event: EventDTO) {
   const attendance = `${event.nombreInscrits} inscrit${event.nombreInscrits === 1 ? "" : "s"}`;
   if (event.capaciteMax === null) {
-    return `${attendance} · capacité illimitée`;
+    return attendance;
   }
   const remaining = event.placesRestantes ?? 0;
-  return `${attendance} · ${remaining} place${remaining === 1 ? "" : "s"} restante${remaining === 1 ? "" : "s"}`;
+  return `${attendance} / ${event.capaciteMax} · ${remaining} place${remaining === 1 ? "" : "s"} restante${remaining === 1 ? "" : "s"}`;
 }

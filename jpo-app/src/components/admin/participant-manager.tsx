@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Icon } from "@/components/ui/icon";
 import {
   isParticipantAdminDTO,
   type ParticipantAdminDTO,
@@ -48,11 +49,15 @@ export function ParticipantManager({
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "CONFIRMED" | "PENDING">("ALL");
+
   const normalizedSearch = search.trim().toLocaleLowerCase("fr");
-  const visibleParticipants = participants.filter((participant) =>
-    `${participant.prenom} ${participant.nom} ${participant.email}`
-      .toLocaleLowerCase("fr")
-      .includes(normalizedSearch),
+  const visibleParticipants = participants.filter(
+    (participant) =>
+      (statusFilter === "ALL" || (participant.verifier === true) === (statusFilter === "CONFIRMED")) &&
+      `${participant.prenom} ${participant.nom} ${participant.email}`
+        .toLocaleLowerCase("fr")
+        .includes(normalizedSearch),
   );
   const allVisibleSelected =
     visibleParticipants.length > 0 &&
@@ -86,6 +91,11 @@ export function ParticipantManager({
     setDraft(getDraft(participant));
     setErrorMessage("");
     setSuccessMessage("");
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setDraft(null);
   }
 
   async function saveParticipant(event: FormEvent<HTMLFormElement>) {
@@ -208,19 +218,33 @@ export function ParticipantManager({
     }
   }
 
-  return (
-    <section className="participant-manager" aria-labelledby="participant-manager-heading">
-      <div className="participant-manager__heading">
-        <div>
-          <h3 id="participant-manager-heading">Comptes utilisateurs</h3>
-          <p>Rechercher, modifier ou supprimer les comptes participants.</p>
-        </div>
-        <strong>{participants.length} compte{participants.length === 1 ? "" : "s"}</strong>
-      </div>
+  const confirmedCount = participants.filter((participant) => participant.verifier === true).length;
+  const statusFilters = [
+    { id: "ALL", label: "Tous", count: participants.length },
+    { id: "CONFIRMED", label: "Confirmés", count: confirmedCount },
+    { id: "PENDING", label: "En attente", count: participants.length - confirmedCount },
+  ] as const;
 
-      <div className="participant-manager__toolbar">
-        <label className="participant-manager__search">
-          <span>Rechercher un utilisateur</span>
+  const editorFields = [
+    { name: "prenom", label: "Prénom", type: "text", maxLength: 100, required: true },
+    { name: "nom", label: "Nom", type: "text", maxLength: 100, required: true },
+    { name: "email", label: "E-mail", type: "email", maxLength: 255, required: true },
+    { name: "raison", label: "Profil / raison", type: "text", maxLength: 255, required: false },
+  ] as const;
+
+  return (
+    <section className="dash-card participant-manager" aria-labelledby="participant-manager-heading">
+      <div className="dash-toolbar">
+        <div>
+          <h2 id="participant-manager-heading">Comptes participants</h2>
+          <p>
+            {participants.length} compte{participants.length === 1 ? "" : "s"} · recherchez, modifiez ou
+            supprimez un compte.
+          </p>
+        </div>
+        <label className="dash-search">
+          <Icon name="search" size={17} />
+          <span className="sr-only">Rechercher un utilisateur</span>
           <input
             type="search"
             value={search}
@@ -228,14 +252,41 @@ export function ParticipantManager({
             placeholder="Nom, prénom ou e-mail"
           />
         </label>
-        <button
-          className="button button--danger button--small"
-          type="button"
-          disabled={selectedIds.length === 0 || busyAction !== ""}
-          onClick={() => void deleteParticipants(selectedIds)}
-        >
-          Supprimer la sélection ({selectedIds.length})
-        </button>
+      </div>
+
+      <div className="dash-filters">
+        <div className="dash-chips" role="group" aria-label="Filtrer par statut">
+          {statusFilters.map((filter) => (
+            <button
+              type="button"
+              key={filter.id}
+              className={statusFilter === filter.id ? "dash-chip is-active" : "dash-chip"}
+              aria-pressed={statusFilter === filter.id}
+              onClick={() => setStatusFilter(filter.id)}
+            >
+              {filter.label} <em>{filter.count}</em>
+            </button>
+          ))}
+        </div>
+        {selectedIds.length > 0 && (
+          <div className="dash-selection">
+            <span>
+              {selectedIds.length} sélectionné{selectedIds.length === 1 ? "" : "s"}
+            </span>
+            <button className="dash-link" type="button" onClick={() => setSelectedIds([])}>
+              Désélectionner
+            </button>
+            <button
+              className="button button--danger button--small"
+              type="button"
+              disabled={busyAction !== ""}
+              onClick={() => void deleteParticipants(selectedIds)}
+            >
+              <Icon name="trash" size={15} />
+              Supprimer
+            </button>
+          </div>
+        )}
       </div>
 
       {errorMessage && (
@@ -250,136 +301,146 @@ export function ParticipantManager({
       )}
 
       {visibleParticipants.length > 0 ? (
-        <>
-          <label className="participant-manager__select-all">
-            <input
-              type="checkbox"
-              checked={allVisibleSelected}
-              onChange={toggleVisibleParticipants}
-              aria-label="Sélectionner tous les comptes affichés"
-            />
-            Sélectionner les {visibleParticipants.length} comptes affichés
-          </label>
-          <ul className="participant-manager__list">
-            {visibleParticipants.map((participant) => (
-              <li className="participant-manager__item" key={participant.id}>
-                <div className="participant-manager__identity">
+        <div className="user-table" role="table" aria-label="Comptes participants">
+          <div className="user-table__head" role="row">
+            <span role="columnheader">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={toggleVisibleParticipants}
+                aria-label={`Sélectionner les ${visibleParticipants.length} comptes affichés`}
+              />
+            </span>
+            <span role="columnheader">Participant</span>
+            <span role="columnheader">Profil</span>
+            <span role="columnheader">Statut</span>
+            <span role="columnheader">Ateliers</span>
+            <span role="columnheader">
+              <span className="sr-only">Actions</span>
+            </span>
+          </div>
+          {visibleParticipants.map((participant) => {
+            const selected = selectedIds.includes(participant.id);
+            const editing = editingId === participant.id && draft;
+            return (
+              <div
+                className={`user-row${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
+                role="row"
+                key={participant.id}
+              >
+                <span role="cell">
                   <input
                     type="checkbox"
-                    checked={selectedIds.includes(participant.id)}
+                    checked={selected}
                     onChange={() => toggleParticipant(participant.id)}
                     aria-label={`Sélectionner ${participant.prenom} ${participant.nom}`}
                   />
-                  <div>
+                </span>
+                <span className="user-row__identity" role="cell">
+                  <span className="user-row__avatar" aria-hidden="true">
+                    {initials(participant)}
+                  </span>
+                  <span>
                     <strong>
                       {participant.prenom} {participant.nom}
                     </strong>
                     <span>{participant.email}</span>
-                    <span>
-                      {participant.verifier === true ? "Compte confirmé" : "En attente de confirmation"}
-                      {" · "}
-                      {participant.nombreInscriptions} inscription
-                      {participant.nombreInscriptions === 1 ? "" : "s"}
-                    </span>
-                  </div>
-                </div>
-                {editingId === participant.id && draft ? (
-                  <form className="participant-manager__editor" onSubmit={saveParticipant}>
-                    <label>
-                      <span>Prénom</span>
-                      <input
-                        required
-                        maxLength={100}
-                        value={draft.prenom}
-                        onChange={(event) =>
-                          setDraft((current) => current && { ...current, prenom: event.target.value })
-                        }
-                      />
-                    </label>
-                    <label>
-                      <span>Nom</span>
-                      <input
-                        required
-                        maxLength={100}
-                        value={draft.nom}
-                        onChange={(event) =>
-                          setDraft((current) => current && { ...current, nom: event.target.value })
-                        }
-                      />
-                    </label>
-                    <label>
-                      <span>E-mail</span>
-                      <input
-                        type="email"
-                        required
-                        value={draft.email}
-                        onChange={(event) =>
-                          setDraft((current) => current && { ...current, email: event.target.value })
-                        }
-                      />
-                    </label>
-                    <label>
-                      <span>Profil / raison</span>
-                      <input
-                        maxLength={255}
-                        value={draft.raison}
-                        onChange={(event) =>
-                          setDraft((current) => current && { ...current, raison: event.target.value })
-                        }
-                      />
-                    </label>
-                    <div className="participant-manager__actions">
+                  </span>
+                </span>
+                <span className="user-row__profile" role="cell">
+                  {participant.raison || "—"}
+                </span>
+                <span role="cell">
+                  <span
+                    className={
+                      participant.verifier === true ? "dash-status dash-status--ok" : "dash-status dash-status--wait"
+                    }
+                  >
+                    {participant.verifier === true ? "Confirmé" : "En attente"}
+                  </span>
+                </span>
+                <span className="user-row__count" role="cell">
+                  <strong>{participant.nombreInscriptions}</strong>
+                  <span className="user-row__count-label">
+                    inscription{participant.nombreInscriptions === 1 ? "" : "s"}
+                  </span>
+                </span>
+                <span className="user-row__actions" role="cell">
+                  <button
+                    className="dash-icon-button"
+                    type="button"
+                    disabled={busyAction !== ""}
+                    onClick={() => (editing ? cancelEdit() : beginEdit(participant))}
+                    aria-label={`Modifier ${participant.prenom} ${participant.nom}`}
+                    title="Modifier"
+                  >
+                    <Icon name="pen" size={16} />
+                  </button>
+                  <button
+                    className="dash-icon-button dash-icon-button--danger"
+                    type="button"
+                    disabled={busyAction !== ""}
+                    onClick={() => void deleteParticipants([participant.id])}
+                    aria-label={`Supprimer ${participant.prenom} ${participant.nom}`}
+                    title="Supprimer"
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                </span>
+
+                {editing && (
+                  <form className="user-row__editor" onSubmit={saveParticipant}>
+                    {editorFields.map((field) => (
+                      <label className="form-field" key={field.name}>
+                        <span>{field.label}</span>
+                        <input
+                          type={field.type}
+                          required={field.required}
+                          maxLength={field.maxLength}
+                          value={draft[field.name]}
+                          onChange={(event) =>
+                            setDraft((current) => current && { ...current, [field.name]: event.target.value })
+                          }
+                        />
+                      </label>
+                    ))}
+                    <div className="user-row__editor-actions">
+                      <button
+                        className="button button--outline button--small"
+                        type="button"
+                        disabled={busyAction !== ""}
+                        onClick={cancelEdit}
+                      >
+                        Annuler
+                      </button>
                       <button
                         className="button button--primary button--small"
                         type="submit"
                         disabled={busyAction !== ""}
                       >
-                        Enregistrer
-                      </button>
-                      <button
-                        className="button button--outline button--small"
-                        type="button"
-                        disabled={busyAction !== ""}
-                        onClick={() => {
-                          setEditingId(null);
-                          setDraft(null);
-                        }}
-                      >
-                        Annuler
+                        {busyAction === `save-${participant.id}` ? "Enregistrement…" : "Enregistrer"}
                       </button>
                     </div>
                   </form>
-                ) : (
-                  <div className="participant-manager__actions">
-                    <button
-                      className="button button--outline button--small"
-                      type="button"
-                      disabled={busyAction !== ""}
-                      onClick={() => beginEdit(participant)}
-                    >
-                      Modifier
-                    </button>
-                    <button
-                      className="button button--danger button--small"
-                      type="button"
-                      disabled={busyAction !== ""}
-                      onClick={() => void deleteParticipants([participant.id])}
-                    >
-                      Supprimer
-                    </button>
-                  </div>
                 )}
-              </li>
-            ))}
-          </ul>
-        </>
+              </div>
+            );
+          })}
+        </div>
       ) : (
-        <p className="participant-manager__empty">
-          {participants.length === 0
-            ? "Aucun compte utilisateur pour le moment."
-            : "Aucun utilisateur ne correspond à cette recherche."}
-        </p>
+        <div className="dash-empty dash-empty--box">
+          <Icon name="users" size={26} />
+          <p>
+            {participants.length === 0
+              ? "Aucun compte utilisateur pour le moment."
+              : "Aucun utilisateur ne correspond à cette recherche."}
+          </p>
+        </div>
       )}
     </section>
   );
+}
+
+function initials(participant: ParticipantAdminDTO) {
+  return `${participant.prenom.trim().charAt(0)}${participant.nom.trim().charAt(0)}`.toUpperCase() || "?";
 }

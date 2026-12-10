@@ -6,6 +6,7 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import "@/styles/globals.css";
 import "@/styles/home.css";
 import "@/styles/pages.css";
+import "@/styles/dashboard.css";
 
 // Police de la charte graphique (Figma) : DM Sans
 const dmSans = DM_Sans({
