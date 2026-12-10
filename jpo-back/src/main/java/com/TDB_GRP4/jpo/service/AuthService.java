@@ -18,11 +18,18 @@ public class AuthService {
     private final PersonneRepository personneRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    /**
+     * Hash BCrypt d'un mot de passe bidon, comparé quand l'email est inconnu :
+     * la réponse prend alors autant de temps que pour un vrai compte, sinon on pourrait
+     * deviner quels emails sont inscrits en mesurant le temps de réponse.
+     */
+    private final String hashFactice;
 
     public AuthService(PersonneRepository personneRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.personneRepository = personneRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.hashFactice = passwordEncoder.encode("mot-de-passe-factice-anti-timing");
     }
 
     /**
@@ -31,9 +38,14 @@ public class AuthService {
      * pour ne pas révéler quels emails ont un compte.
      */
     public LoginResponse connecter(LoginRequest req) {
-        Personne personne = personneRepository.findByEmailIgnoreCase(req.getEmail().trim())
-                .filter(p -> passwordEncoder.matches(req.getPassword(), p.getPassword()))
-                .orElseThrow(IdentifiantsInvalidesException::new);
+        Personne personne = personneRepository.findByEmailIgnoreCase(req.getEmail().trim()).orElse(null);
+        if (personne == null) {
+            passwordEncoder.matches(req.getPassword(), hashFactice); // même durée qu'avec un vrai compte
+            throw new IdentifiantsInvalidesException();
+        }
+        if (!passwordEncoder.matches(req.getPassword(), personne.getPassword())) {
+            throw new IdentifiantsInvalidesException();
+        }
         // Un participant doit avoir cliqué sur le lien reçu par mail avant de pouvoir se connecter
         if (personne instanceof Participant participant && !Boolean.TRUE.equals(participant.getVerifier())) {
             throw new CompteNonConfirmeException();
