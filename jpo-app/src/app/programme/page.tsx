@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/ui/page-intro";
 import { ProgrammeEvents } from "@/components/programme/programme-events";
+import { ParcoursMap } from "@/components/parcours/parcours-map";
 
 export default function ProgrammePage() {
   return (
@@ -20,6 +21,18 @@ export default function ProgrammePage() {
           <span className="schedule-note">Mis à jour depuis les événements publiés</span>
         </header>
         <ProgrammeEvents />
+      </section>
+      <section className="container page-section" id="parcours">
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">Votre parcours</span>
+            <h2>Suivez le chemin, d’un atelier à l’autre</h2>
+            <p className="section-heading__text">
+              Choisissez vos ateliers : le plan vous montre où aller, étage par étage, dans l’ordre de la journée.
+            </p>
+          </div>
+        </header>
+        <ParcoursMap />
       </section>
       <section className="container page-section page-section--last">
         <div className="closing-card">

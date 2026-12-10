@@ -5039,3 +5039,671 @@
     text-align: left;
   }
 }
+
+/* ===== La JPO : parcours animé dans le bâtiment (components/parcours) ===== */
+.parcours {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.62fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.parcours__panel {
+  display: grid;
+  gap: 12px;
+}
+
+.parcours__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: #6b4e00;
+  background: #fdf3c4;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.parcours__notice svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.parcours__stops {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parcours-stop {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #fff;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.parcours-stop.is-active {
+  border-color: var(--color-mint);
+  box-shadow: 0 0 0 2px var(--color-mint), 0 10px 24px #1e1a5c14;
+}
+
+.parcours-stop.is-unknown {
+  opacity: 0.65;
+}
+
+.parcours-stop__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+
+.parcours-stop.is-unknown .parcours-stop__head {
+  cursor: default;
+}
+
+.parcours-stop__head input {
+  margin-top: 8px;
+  accent-color: var(--color-purple);
+}
+
+.parcours-stop__number {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--color-purple);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.parcours-stop.is-active .parcours-stop__number {
+  background: var(--color-mint);
+}
+
+.parcours-stop__text {
+  display: grid;
+  gap: 2px;
+}
+
+.parcours-stop__time {
+  color: #0d6f65;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.parcours-stop__text strong {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.parcours-stop__room {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.parcours-stop__directions {
+  display: grid;
+  gap: 8px;
+  margin: 0 16px 14px 58px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.parcours-stop__directions ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: #3d3d46;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.parcours-stop__play {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid #c9c6e6;
+  border-radius: 999px;
+  color: var(--color-purple);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.parcours-stop__play:hover {
+  border-color: var(--color-purple);
+  background: #f3f2fa;
+}
+
+/* La carte */
+.parcours__stage {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 10px;
+}
+
+.parcours__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.parcours__floors {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.parcours__floor {
+  position: relative;
+  min-width: 46px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Petit point : étage traversé par le parcours */
+.parcours__floor.is-used::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-mint);
+}
+
+.parcours__floor.is-active {
+  color: #fff;
+  background: var(--color-purple);
+}
+
+.parcours__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parcours__speed {
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  color: var(--color-purple);
+  background: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.parcours__map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: #fbfaff;
+}
+
+.parcours__map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.parcours__floor-label {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-purple-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Éléments du plan */
+.parcours-floor {
+  animation: parcours-floor-in 0.45s ease both;
+}
+
+@keyframes parcours-floor-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.plan-wall {
+  fill: #fff;
+  stroke: none;
+}
+
+/* Contour des murs extérieurs, dessiné par-dessus les couloirs */
+.plan-wall-line {
+  fill: none;
+  stroke: #2f2a85;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Brise-soleil, auvent : trait fin */
+.plan-outline {
+  fill: none;
+  stroke: #9b96d1;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-void {
+  stroke: #c9c6e6;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-partition {
+  stroke: #8e89c4;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-corridor {
+  fill: none;
+  stroke: #eeedf8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-note {
+  fill: var(--color-muted);
+  font-size: 26px;
+  font-style: italic;
+}
+
+.plan-room rect,
+.plan-room path {
+  fill: #f3f2fa;
+  stroke: #c9c6e6;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-room text {
+  fill: #3d3d46;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.plan-room.is-stop rect,
+.plan-room.is-stop path {
+  fill: #e0f4f3;
+  stroke: var(--color-mint);
+  stroke-width: 2;
+}
+
+.plan-room.is-target rect,
+.plan-room.is-target path {
+  fill: #c3ece8;
+  animation: plan-room-glow 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes plan-room-glow {
+  to {
+    fill: #9fe0d9;
+  }
+}
+
+.plan-room__badge {
+  fill: var(--color-purple);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.plan-room text.plan-room__badge-text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.plan-stairs rect {
+  fill: #fdf3c4;
+  stroke: #c99a00;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-stairs line {
+  stroke: #c99a00;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-lift rect {
+  fill: #fff;
+  stroke: #6b6798;
+  stroke-width: 1.2;
+}
+
+.plan-lift path {
+  fill: none;
+  stroke: #6b6798;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-entrance circle {
+  fill: var(--color-mint);
+}
+
+.plan-entrance text {
+  fill: #0d6f65;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.plan-route {
+  fill: none;
+  stroke: #9b96d1;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-route-done {
+  fill: none;
+  stroke: var(--color-mint);
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-route-done.is-past {
+  stroke: #9b96d1;
+  stroke-width: 4;
+}
+
+.plan-visitor__dot {
+  fill: var(--color-purple);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.plan-visitor__head {
+  fill: #fff;
+}
+
+.plan-visitor__body {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.plan-visitor__pulse {
+  fill: #00a19a40;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: plan-visitor-pulse 1.4s ease-out infinite;
+}
+
+@keyframes plan-visitor-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* Bulles : changement d'étage et arrivée */
+.parcours__stairs,
+.parcours__arrival {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  color: #fff;
+  background: var(--color-purple-dark);
+  box-shadow: 0 14px 30px #1e1a5c40;
+  max-width: 46%;
+  animation: parcours-bubble 0.3s ease both;
+}
+
+.parcours__stairs div,
+.parcours__arrival {
+  display: grid;
+  gap: 1px;
+}
+
+.parcours__arrival {
+  justify-items: center;
+  min-width: 220px;
+  text-align: center;
+  background: var(--color-mint);
+}
+
+.parcours__stairs strong,
+.parcours__arrival strong {
+  font-size: 16px;
+}
+
+.parcours__stairs span,
+.parcours__arrival small,
+.parcours__arrival span {
+  color: #ffffffcc;
+  font-size: 13px;
+}
+
+.parcours__stairs-arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #1e1a5c;
+  background: #fbda26;
+  font-size: 22px;
+  font-weight: 800;
+  animation: parcours-bounce 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes parcours-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes parcours-bounce {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+.parcours__progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eae9f5;
+}
+
+.parcours__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-purple), var(--color-mint));
+}
+
+.parcours__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.parcours__legend > span {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  margin-right: -8px;
+  border-top: 4px dotted #9b96d1;
+}
+
+.parcours__legend .parcours__legend-done {
+  border-top: 5px solid var(--color-mint);
+  border-radius: 4px;
+}
+
+.parcours__legend .parcours__legend-stairs {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #c99a00;
+  border-radius: 3px;
+  background: #fdf3c4;
+}
+
+.parcours__legend em {
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .parcours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Sur mobile : la carte d'abord, la liste ensuite */
+  .parcours__stage {
+    position: static;
+    order: -1;
+  }
+
+  .parcours__legend em {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .parcours__floor {
+    min-width: 0;
+    padding: 6px 9px;
+  }
+
+  .parcours-stop__directions {
+    margin-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parcours-floor,
+  .plan-visitor__pulse,
+  .plan-room.is-target rect,
+  .parcours__stairs-arrow,
+  .parcours__stairs,
+  .parcours__arrival {
+    animation: none;
+  }
+}
+
+.section-heading__text {
+  max-width: 640px;
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Parcours : petites salles (3e étage) et éléments du nouveau plan */
+.plan-room text.is-small {
+  font-size: 22px;
+}
+
+.plan-entrance text {
+  text-anchor: start;
+}
+
+@media (max-width: 600px) {
+  .parcours__stairs,
+  .parcours__arrival {
+    top: 10px;
+    right: 10px;
+    max-width: 60%;
+    padding: 8px 12px;
+  }
+
+  .parcours__arrival {
+    min-width: 0;
+  }
+}
+
+/* La rotonde : les toilettes */
+.plan-toilets circle,
+.plan-toilets rect {
+  fill: #e0f2fe;
+  stroke: #0369a1;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-toilets text {
+  fill: #0369a1;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.plan-toilets--box text {
+  font-size: 18px;
+}
+
+.plan-round {
+  fill: #fff;
+  stroke: #8e89c4;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
