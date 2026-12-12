@@ -62,6 +62,11 @@ public class GlobalExceptionHandler {
         return erreur(HttpStatus.NOT_FOUND, e.getMessage(), null);
     }
 
+    @ExceptionHandler(QuestionIntrouvableException.class)
+    public ResponseEntity<ErreurResponse> questionIntrouvable(QuestionIntrouvableException e) {
+        return erreur(HttpStatus.NOT_FOUND, e.getMessage(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErreurResponse> validation(MethodArgumentNotValidException e) {
         Map<String, String> erreurs = new LinkedHashMap<>();

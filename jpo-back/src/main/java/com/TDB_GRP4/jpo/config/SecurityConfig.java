@@ -29,6 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Règles de sécurité de l'API :
  * - /api/auth/** : public (login, inscription...)
+ * - /api/quiz/** et /api/jeu/** : public (mini-jeux du site, sans compte)
  * - /api/admin/** : réservé aux admins
  * - /api/participant/** : réservé aux participants
  * - tout le reste : il faut être connecté (token JWT valide)
@@ -50,6 +51,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/error").permitAll()
+                .requestMatchers("/api/quiz/**", "/api/jeu/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/participant/**").hasRole("PARTICIPANT")
                 .anyRequest().authenticated())
@@ -65,14 +67,17 @@ public class SecurityConfig {
     }
 
     /**
-     * Ignore le token sur /api/auth/** : sinon un token expiré, encore stocké par le front,
-     * empêcherait de se reconnecter (401 sur le login lui-même).
+     * Ignore le token sur les routes publiques (/api/auth/**, /api/quiz/**, /api/jeu/**) : sinon un token
+     * expiré, encore stocké par le front, empêcherait de se reconnecter ou de jouer (401).
      */
     private BearerTokenResolver lecteurDeToken() {
         DefaultBearerTokenResolver parDefaut = new DefaultBearerTokenResolver();
-        return request -> request.getRequestURI().startsWith(request.getContextPath() + "/api/auth/")
-                ? null
-                : parDefaut.resolve(request);
+        return request -> {
+            String chemin = request.getRequestURI().substring(request.getContextPath().length());
+            boolean publique = chemin.startsWith("/api/auth/") || chemin.startsWith("/api/quiz/")
+                    || chemin.startsWith("/api/jeu/");
+            return publique ? null : parDefaut.resolve(request);
+        };
     }
 
     /** Lit le claim "role" du token (ex. "ADMIN") et en fait l'autorité "ROLE_ADMIN". */
