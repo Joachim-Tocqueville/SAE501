@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { EasterEggs } from "@/components/ui/easter-eggs";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import "@/styles/globals.css";
 import "@/styles/home.css";
 import "@/styles/pages.css";
 import "@/styles/dashboard.css";
+import "@/styles/games.css";
 
 // Police de la charte graphique (Figma) : DM Sans
 const dmSans = DM_Sans({
@@ -29,6 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main>{children}</main>
         <SiteFooter />
         <ScrollReveal />
+        <BackToTop />
+        <EasterEggs />
       </body>
     </html>
   );

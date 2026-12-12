@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FormationCharts } from "@/components/formation/formation-charts";
+import { FixTheSite } from "@/components/games/fix-the-site";
 import { SkillCards, type Skill } from "@/components/formation/skill-cards";
 import { CountUp } from "@/components/ui/count-up";
 import { Mascot } from "@/components/ui/mascot";
@@ -155,7 +156,7 @@ const competences = [
 
 // Candidater : procédure nationale Parcoursup, admission sur dossier (brochure de l'IUT)
 const admissionSteps = [
-  { title: "Je formule mon vœu", text: "Le BUT MMI se demande sur Parcoursup, la plateforme nationale, pendant l’année de terminale." },
+  { title: "Je formule mon vœu", text: "Le BUT MMI se demande uniquement sur Parcoursup, la plateforme nationale, pendant l’année de terminale." },
   { title: "Je complète mon dossier", text: "Notes, appréciations et projet de formation motivé : l’admission se fait sur dossier." },
   { title: "Je reçois une réponse", text: "La proposition d’admission arrive directement sur Parcoursup." },
   { title: "Je fais ma rentrée", text: "En septembre, à l’IUT de Meaux, dans le parcours Développement web et dispositifs interactifs." },
@@ -270,6 +271,22 @@ export default function FormationPage() {
             <h2>Comment rejoindre le BUT MMI ?</h2>
           </div>
         </header>
+        <div className="parcoursup-callout">
+          <span className="parcoursup-callout__icon" aria-hidden="true">
+            <Icon name="info" size={22} />
+          </span>
+          <div>
+            <strong>La candidature se fait uniquement sur Parcoursup</strong>
+            <p>
+              Aucun dossier n’est à envoyer directement à l’IUT : tout passe par la plateforme nationale, du vœu
+              jusqu’à la réponse d’admission.
+            </p>
+          </div>
+          <a className="button button--primary" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noreferrer">
+            Aller sur Parcoursup
+            <Icon name="arrow" size={16} />
+          </a>
+        </div>
         <div className="admission">
           <ol className="admission-steps">
             {admissionSteps.map((step, index) => (
@@ -296,6 +313,19 @@ export default function FormationPage() {
             <p>Formation continue : une partie des enseignements peut être validée grâce à l’expérience.</p>
           </aside>
         </div>
+      </section>
+      <section className="container page-section" id="repare-le-site">
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">À vous de coder</span>
+            <h2>Répare le site</h2>
+            <p className="section-heading__lead">
+              Développer, c’est le cœur du parcours à Meaux. L’affiche de la JPO a 3 bugs : modifiez le CSS, l’aperçu
+              se met à jour en direct et chaque bug corrigé est coché.
+            </p>
+          </div>
+        </header>
+        <FixTheSite />
       </section>
       <section className="container page-section">
         <header className="section-heading section-heading--mascot">
@@ -340,7 +370,7 @@ export default function FormationPage() {
             <span>Hall d’accueil, studio de tournage, salle de réalité virtuelle, souvenirs de la JPO 2026…</span>
           </span>
           <span className="campus-teaser__cta">
-            Visiter le campus
+            Visiter l’IUT de Meaux
             <Icon name="arrow" size={16} />
           </span>
         </Link>

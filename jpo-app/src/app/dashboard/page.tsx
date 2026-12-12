@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { DashboardStats } from "@/components/admin/dashboard-stats";
 import { EventManager } from "@/components/admin/event-manager";
 import { ParticipantManager } from "@/components/admin/participant-manager";
+import { QuizStats } from "@/components/admin/quiz-stats";
 import { Icon } from "@/components/ui/icon";
 import {
   isEventDTO,
@@ -28,6 +29,7 @@ const dashboardSections = [
   { id: "statistics", label: "Statistiques", icon: "chart" },
   { id: "events", label: "Événements", icon: "calendar" },
   { id: "users", label: "Utilisateurs", icon: "users" },
+  { id: "quiz", label: "Vrai ou faux", icon: "check" },
 ] as const;
 
 type DashboardSection = (typeof dashboardSections)[number]["id"];
@@ -44,6 +46,10 @@ const sectionContent: Record<DashboardSection, { title: string; description: str
   users: {
     title: "Gestion des utilisateurs",
     description: "Consulte, recherche et gère les comptes des participants.",
+  },
+  quiz: {
+    title: "Vrai ou faux MMI",
+    description: "Les réponses anonymes des visiteurs au mini-jeu : repère les idées reçues à expliquer pendant la JPO.",
   },
 };
 
@@ -130,6 +136,7 @@ export default function DashboardPage() {
     statistics: null,
     events: data ? data.ateliers.length : null,
     users: data ? data.participants.length : null,
+    quiz: null,
   };
 
   if (role === "loading") {
@@ -246,6 +253,7 @@ export default function DashboardPage() {
                 }
               />
             )}
+            {activeSection === "quiz" && <QuizStats />}
           </>
         ) : (
           <div className="dash-loading" role="status">

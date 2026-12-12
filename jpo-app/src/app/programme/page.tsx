@@ -7,7 +7,7 @@ export default function ProgrammePage() {
   return (
     <>
       <PageIntro
-        eyebrow="Samedi 30 janvier 2027 · 9h30 – 17h · Campus de Meaux"
+        eyebrow="Samedi 30 janvier 2027 · 9h30 – 17h · IUT de Meaux"
         title="Le programme de la journée"
         description="Présentations, ateliers et rencontres proposés tout au long de la journée."
         action={{ label: "Comment venir", href: "/itineraire" }}

@@ -101,3 +101,23 @@ export function fillRate(event: EventDTO) {
   if (event.capaciteMax === null || event.capaciteMax <= 0) return null;
   return Math.min(event.nombreInscrits / event.capaciteMax, 1);
 }
+
+/** Statistiques du mini-jeu « Vrai ou faux » (GET /api/admin/quiz/statistiques) */
+export type QuizStatDTO = {
+  questionId: string;
+  total: number;
+  correctes: number;
+};
+
+export function isQuizStatDTO(value: unknown): value is QuizStatDTO {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "questionId" in value &&
+    typeof value.questionId === "string" &&
+    "total" in value &&
+    typeof value.total === "number" &&
+    "correctes" in value &&
+    typeof value.correctes === "number"
+  );
+}

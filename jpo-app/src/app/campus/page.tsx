@@ -44,7 +44,7 @@ const photos: GalleryItem[] = [
   {
     kind: "photo",
     src: "/images/campus.jpg",
-    caption: "Le campus",
+    caption: "L’IUT de Meaux",
     detail: "Les bâtiments de l’université.",
     credit: "© Université Gustave Eiffel / Lionel Lorquin",
   },
@@ -81,7 +81,7 @@ export default function CampusPage() {
         <div className="building-story">
           <div className="building-story__text">
             <span className="eyebrow">Le bâtiment</span>
-            <h2>Un campus en plein centre de Meaux</h2>
+            <h2>L’IUT de Meaux, en plein centre-ville</h2>
             <p>
               Ouvert en 1992, le site de Meaux se trouve à côté de la médiathèque et à quelques minutes à pied de
               la gare : on y vient facilement en train depuis Paris ou depuis toute la Seine-et-Marne.
@@ -121,7 +121,7 @@ export default function CampusPage() {
           <header className="section-heading">
             <div>
               <span className="eyebrow">En photos</span>
-              <h2>Le campus en images</h2>
+              <h2>L’IUT de Meaux en images</h2>
             </div>
           </header>
           <div className="campus-photos">

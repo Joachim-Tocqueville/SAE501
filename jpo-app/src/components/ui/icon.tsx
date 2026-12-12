@@ -27,7 +27,8 @@ type IconName =
   | "pause"
   | "search"
   | "close"
-  | "sidebar";
+  | "sidebar"
+  | "arrowUp";
 
 const paths: Record<IconName, ReactNode> = {
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
@@ -79,6 +80,7 @@ const paths: Record<IconName, ReactNode> = {
   ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   arrowLeft: <path d="M19 12H5m6-6-6 6 6 6" />,
+  arrowUp: <path d="M12 19V5m-6 6 6-6 6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   chevron: <path d="m9 6 6 6-6 6" />,
   cube: (

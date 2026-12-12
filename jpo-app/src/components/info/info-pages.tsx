@@ -137,6 +137,11 @@ const collected: Array<{ data: string; why: string; required: boolean }> = [
     why: "Améliorer les prochaines JPO. Le questionnaire ne demande ni nom ni e-mail.",
     required: false,
   },
+  {
+    data: "Réponses au mini-jeu « Vrai ou faux »",
+    why: "Savoir quelles idées reçues expliquer pendant la JPO. Seuls le numéro de la question et « juste » ou « faux » sont envoyés : rien ne permet de savoir qui a répondu.",
+    required: false,
+  },
 ];
 
 const journey: Array<{ icon: "pen" | "lock" | "shield" | "users"; title: string; text: string }> = [
@@ -279,7 +284,7 @@ const thirdParties: Array<{ name: string; where: string; why: string; policy: st
   {
     name: "YouTube",
     where: "Accueil",
-    why: "La vidéo du campus en fond. Elle est intégrée en mode « confidentialité renforcée », mais comme elle se lance toute seule, YouTube peut enregistrer des informations sur votre appareil.",
+    why: "La vidéo de l’IUT de Meaux en fond. Elle est intégrée en mode « confidentialité renforcée », mais comme elle se lance toute seule, YouTube peut enregistrer des informations sur votre appareil.",
     policy: "https://policies.google.com/privacy?hl=fr",
   },
   {

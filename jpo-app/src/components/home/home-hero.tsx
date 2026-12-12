@@ -18,7 +18,7 @@ export function HomeHero() {
         <iframe
           className="hero-bg__video"
           src={VIDEO_SRC}
-          title="Vidéo de fond : le campus de Meaux"
+          title="Vidéo de fond : l’IUT de Meaux"
           allow="autoplay; encrypted-media; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           tabIndex={-1}
