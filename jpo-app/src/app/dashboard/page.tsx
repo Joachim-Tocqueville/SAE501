@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { DashboardStats } from "@/components/admin/dashboard-stats";
 import { EventManager } from "@/components/admin/event-manager";
 import { ParticipantManager } from "@/components/admin/participant-manager";
-import { QuizStats } from "@/components/admin/quiz-stats";
+import { QuizAdmin } from "@/components/admin/quiz-admin";
 import { Icon } from "@/components/ui/icon";
 import {
   isEventDTO,
@@ -49,7 +49,8 @@ const sectionContent: Record<DashboardSection, { title: string; description: str
   },
   quiz: {
     title: "Vrai ou faux MMI",
-    description: "Les réponses anonymes des visiteurs au mini-jeu : repère les idées reçues à expliquer pendant la JPO.",
+    description:
+      "Les réponses anonymes des visiteurs au mini-jeu, et les questions posées : ajoute, corrige ou masque une question.",
   },
 };
 
@@ -253,7 +254,7 @@ export default function DashboardPage() {
                 }
               />
             )}
-            {activeSection === "quiz" && <QuizStats />}
+            {activeSection === "quiz" && <QuizAdmin />}
           </>
         ) : (
           <div className="dash-loading" role="status">

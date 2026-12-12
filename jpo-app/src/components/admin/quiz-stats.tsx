@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { TRUE_FALSE_QUESTIONS } from "@/content/vrai-faux";
 import { isQuizStatDTO, type QuizStatDTO } from "@/lib/admin-types";
 import { clearAuthSession, readAuthSession } from "@/lib/auth-session";
+import { QUIZ_API } from "@/lib/quiz-api";
 
 type State =
   | { status: "loading" }
@@ -16,7 +17,12 @@ type State =
  * ont bien répondu. Les questions les plus ratées sont en premier : ce sont les idées
  * reçues à expliquer pendant la JPO.
  */
-export function QuizStats() {
+type Props = {
+  /** Change à chaque modification des questions, pour recharger les statistiques */
+  refreshKey?: number;
+};
+
+export function QuizStats({ refreshKey = 0 }: Props) {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -24,7 +30,7 @@ export function QuizStats() {
     if (!session || session.role !== "ADMIN") return;
     const controller = new AbortController();
 
-    fetch("http://localhost:8080/api/admin/quiz/statistiques", {
+    fetch(`${QUIZ_API}/admin/quiz/statistiques`, {
       headers: { Authorization: `Bearer ${session.token}` },
       signal: controller.signal,
     })
@@ -60,7 +66,7 @@ export function QuizStats() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [refreshKey]);
 
   if (state.status === "loading") {
     return (
@@ -82,13 +88,30 @@ export function QuizStats() {
     );
   }
 
-  const byId = new Map(state.stats.map((stat) => [stat.questionId, stat]));
-  const rows = TRUE_FALSE_QUESTIONS.map((question) => {
-    const stat = byId.get(question.id);
-    const total = stat?.total ?? 0;
-    const correct = stat?.correctes ?? 0;
-    return { question, total, correct, rate: total > 0 ? correct / total : null };
-  }).sort((a, b) => (a.rate ?? 2) - (b.rate ?? 2));
+  // Le back renvoie l'affirmation de chaque question ; sinon (ancienne version) on reprend la liste locale
+  const fromServer = state.stats.some((stat) => stat.affirmation !== undefined);
+  const rows = (
+    fromServer
+      ? state.stats.map((stat) => ({
+          question: {
+            id: stat.questionId,
+            statement: stat.affirmation ?? stat.questionId,
+            answer: stat.reponse ?? false,
+            hidden: stat.active === false,
+          },
+          stat,
+        }))
+      : TRUE_FALSE_QUESTIONS.map((question) => ({
+          question: { ...question, hidden: false },
+          stat: state.stats.find((stat) => stat.questionId === question.id),
+        }))
+  )
+    .map(({ question, stat }) => {
+      const total = stat?.total ?? 0;
+      const correct = stat?.correctes ?? 0;
+      return { question, total, correct, rate: total > 0 ? correct / total : null };
+    })
+    .sort((a, b) => (a.rate ?? 2) - (b.rate ?? 2));
 
   const totalAnswers = rows.reduce((sum, row) => sum + row.total, 0);
   const totalCorrect = rows.reduce((sum, row) => sum + row.correct, 0);
@@ -103,7 +126,7 @@ export function QuizStats() {
           </span>
           <span className="dash-kpi__label">Réponses enregistrées</span>
           <strong className="dash-kpi__value">{totalAnswers.toLocaleString("fr-FR")}</strong>
-          <span className="dash-kpi__hint">sur {TRUE_FALSE_QUESTIONS.length} questions</span>
+          <span className="dash-kpi__hint">sur {rows.length} questions</span>
         </article>
         <article className="dash-kpi dash-kpi--mint">
           <span className="dash-kpi__icon">
@@ -138,7 +161,10 @@ export function QuizStats() {
             return (
               <li key={question.id}>
                 <div className="dash-fill__top">
-                  <strong title={question.statement}>{question.statement}</strong>
+                  <strong title={question.statement}>
+                    {question.statement}
+                    {question.hidden && <em className="quiz-stats__hidden"> · masquée</em>}
+                  </strong>
                   <span>
                     {rate === null ? "Aucune réponse" : `${Math.round(rate * 100)} % · ${correct}/${total}`}
                   </span>

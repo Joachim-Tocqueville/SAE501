@@ -107,6 +107,10 @@ export type QuizStatDTO = {
   questionId: string;
   total: number;
   correctes: number;
+  /** Renvoyés par le back depuis que les questions sont en base */
+  affirmation?: string;
+  reponse?: boolean;
+  active?: boolean;
 };
 
 export function isQuizStatDTO(value: unknown): value is QuizStatDTO {

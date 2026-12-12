@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Mascot } from "@/components/ui/mascot";
 import { QUESTIONS_PER_GAME, TRUE_FALSE_QUESTIONS, type TrueFalseQuestion } from "@/content/vrai-faux";
 import { launchConfetti } from "@/lib/confetti";
+import { QUIZ_API, fetchQuizQuestions } from "@/lib/quiz-api";
 
 type Answer = { question: TrueFalseQuestion; given: boolean };
 
@@ -15,7 +16,7 @@ type Answer = { question: TrueFalseQuestion; given: boolean };
  * Si le serveur ne répond pas (route pas encore créée…), le jeu continue normalement.
  */
 function sendAnswer(questionId: string, correcte: boolean) {
-  void fetch("http://localhost:8080/api/quiz/reponses", {
+  void fetch(`${QUIZ_API}/quiz/reponses`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ questionId, correcte }),
@@ -23,8 +24,8 @@ function sendAnswer(questionId: string, correcte: boolean) {
   }).catch(() => undefined);
 }
 
-function drawQuestions() {
-  const pool = [...TRUE_FALSE_QUESTIONS];
+function drawQuestions(source: TrueFalseQuestion[]) {
+  const pool = [...source];
   for (let i = pool.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -51,11 +52,14 @@ function currentStreak(answers: Answer[]) {
 }
 
 export function TrueFalseQuiz() {
+  // Questions du serveur (modifiables dans le dashboard), ou la liste locale en attendant / en secours
+  const [bank, setBank] = useState<TrueFalseQuestion[]>(TRUE_FALSE_QUESTIONS);
   const [questions, setQuestions] = useState<TrueFalseQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [revealed, setRevealed] = useState(false);
 
-  const total = questions?.length ?? QUESTIONS_PER_GAME;
+  const perGame = Math.min(QUESTIONS_PER_GAME, bank.length);
+  const total = questions?.length ?? perGame;
   const index = answers.length - (revealed ? 1 : 0);
   const finished = !!questions && answers.length === questions.length && !revealed;
   const score = answers.filter((item) => item.given === item.question.answer).length;
@@ -63,7 +67,7 @@ export function TrueFalseQuiz() {
   const question = playing ? questions[index] : null;
 
   function start() {
-    setQuestions(drawQuestions());
+    setQuestions(drawQuestions(bank));
     setAnswers([]);
     setRevealed(false);
   }
@@ -74,6 +78,14 @@ export function TrueFalseQuiz() {
     setRevealed(true);
     sendAnswer(question.id, value === question.answer);
   }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchQuizQuestions(controller.signal).then((list) => {
+      if (!controller.signal.aborted) setBank(list);
+    });
+    return () => controller.abort();
+  }, []);
 
   // Raccourcis clavier pendant la partie : V = vrai, F = faux
   useEffect(() => {
@@ -107,7 +119,7 @@ export function TrueFalseQuiz() {
             après chaque réponse : vous en saurez plus en 2 minutes qu’avec une brochure.
           </p>
           <ul className="tf-chips" aria-label="Le défi en bref">
-            <li>{QUESTIONS_PER_GAME} questions</li>
+            <li>{perGame} questions</li>
             <li>2 minutes</li>
             <li>Touches V et F</li>
           </ul>
