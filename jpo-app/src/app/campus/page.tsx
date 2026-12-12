@@ -20,27 +20,14 @@ export const metadata: Metadata = {
  */
 
 // Photos du campus (pensez à garder le crédit des photos qui ne sont pas à vous)
+// Grille de 3 colonnes : une photo « wide » prend 2 cases, gardez des lignes complètes.
 const photos: GalleryItem[] = [
-  // Photos de la JPO 2026, fournies par le professeur référent
   {
     kind: "photo",
-    src: "/images/jpo-2026/jpo-studio.jpg",
-    caption: "Le studio de tournage",
-    detail: "Éclairages en place pour la journée portes ouvertes 2026.",
+    src: "/images/iut-refectoire.jpg",
+    caption: "Le réfectoire",
+    detail: "Grandes baies vitrées sur les arbres, pour déjeuner entre deux cours.",
     wide: true,
-  },
-  {
-    kind: "photo",
-    src: "/images/jpo-2026/jpo-accueil.jpg",
-    caption: "L’accueil de la JPO 2026",
-    detail: "Étudiants et enseignants répondent aux visiteurs dans le hall.",
-  },
-  {
-    kind: "photo",
-    src: "/images/jpo-2026/jpo-stand-iut.jpg",
-    caption: "Le stand du BUT MMI",
-    detail: "Brochures et affiches pour découvrir la formation.",
-    focus: "center 82%",
   },
   {
     kind: "photo",
@@ -51,9 +38,34 @@ const photos: GalleryItem[] = [
   },
   {
     kind: "photo",
+    src: "/images/iut-espace-vitre.jpg",
+    caption: "Les espaces de travail",
+    detail: "Des salles ouvertes sur le patio planté de bouleaux.",
+    focus: "70% center",
+  },
+  // Photo de la JPO 2026, fournie par le professeur référent
+  {
+    kind: "photo",
+    src: "/images/jpo-2026/jpo-studio.jpg",
+    caption: "Le studio de tournage",
+    detail: "Éclairages en place pour la journée portes ouvertes 2026.",
+    wide: true,
+  },
+  {
+    kind: "photo",
     src: "/images/salle-311-3d.jpg",
     caption: "La salle 311",
     detail: "Une salle informatique type, vue dans notre maquette 3D.",
+    wide: true,
+  },
+  {
+    kind: "info",
+    icon: "cube",
+    tone: "purple",
+    title: "Visitez l’IUT depuis chez vous",
+    text: "Promenez-vous dans les couloirs et les salles grâce à la visite 360° et à la maquette 3D.",
+    href: "/visite-360",
+    cta: "Lancer la visite",
   },
 ];
 
