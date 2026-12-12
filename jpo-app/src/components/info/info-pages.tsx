@@ -142,6 +142,11 @@ const collected: Array<{ data: string; why: string; required: boolean }> = [
     why: "Savoir quelles idées reçues expliquer pendant la JPO. Seuls le numéro de la question et « juste » ou « faux » sont envoyés : rien ne permet de savoir qui a répondu.",
     required: false,
   },
+  {
+    data: "Pseudo et score du jeu « Les couloirs de l’IUT »",
+    why: "Afficher le classement de la journée. Le pseudo est libre (pas besoin de votre vrai nom) et le classement est effacé après la JPO.",
+    required: false,
+  },
 ];
 
 const journey: Array<{ icon: "pen" | "lock" | "shield" | "users"; title: string; text: string }> = [

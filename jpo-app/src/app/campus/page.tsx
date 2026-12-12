@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CampusGallery, type GalleryItem } from "@/components/campus/campus-gallery";
 import { CampusTimeline } from "@/components/campus/campus-timeline";
+import { IutRunnerGame } from "@/components/games/iut-runner";
 import { LazyVideo } from "@/components/ui/lazy-video";
 import { Mascot } from "@/components/ui/mascot";
 import { PageIntro } from "@/components/ui/page-intro";
@@ -103,6 +104,20 @@ export default function CampusPage() {
           </div>
           <Mascot variant="graduate" className="building-story__mascot" />
         </div>
+      </section>
+
+      <section className="container page-section" id="jeu-couloirs">
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">Mini-jeu</span>
+            <h2>Les couloirs de l’IUT</h2>
+            <p className="section-heading__lead">
+              Un jeu de plateforme dans les étages de l’IUT de Meaux, de l’accueil jusqu’à la salle 212 : ramassez les
+              matières MMI et corrigez les bugs en sautant dessus.
+            </p>
+          </div>
+        </header>
+        <IutRunnerGame />
       </section>
 
       <section className="container page-section">

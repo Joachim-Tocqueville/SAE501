@@ -170,7 +170,7 @@ const PLAN: Record<Floor, Part[]> = {
         [345, 1180, 345, 1445], [250, 1268, 345, 1268], [245, 1425, 345, 1425], [240, 1610, 350, 1610],
         [240, 1725, 345, 1725], [235, 1770, 335, 1770], [245, 1870, 335, 1870], [255, 1960, 335, 1960],
         [335, 1740, 335, 2100],
-        // Annexe : salle pour manger le long de la façade, puis petites pièces et toilettes
+        // Annexe : réfectoire le long de la façade, puis petites pièces et toilettes
         [560.4, 1450.6, 560.4, 1522], [598.8, 1516.5, 719.7, 1516.5], [741.7, 1504.4, 821, 1501],
         [574, 1561.6, 620.8, 1561.6], [651, 1580, 651, 1621],
         [675.8, 1577, 675.8, 1610], [675.8, 1610, 719.7, 1610], [697.7, 1574, 733.5, 1574],
@@ -194,7 +194,7 @@ const PLAN: Record<Floor, Part[]> = {
       rooms: [
         room("amphi-luxembourg", [248, 1275], [335, 1420], "Amphithéâtre Luxembourg", "l’amphithéâtre Luxembourg", ["luxembourg"], "Amphi Luxembourg"),
         room("amphi-bossuet", [242, 1620], [338, 1720], "Amphithéâtre Bossuet", "l’amphithéâtre Bossuet", ["bossuet"], "Amphi Bossuet"),
-        room("salle-manger", [562, 1450], [823, 1514], "Salle pour manger", "la salle pour manger", ["manger", "repas", "restauration", "cafeteria", "cafet", "dejeuner"], "Salle pour manger"),
+        room("salle-manger", [562, 1450], [823, 1514], "Réfectoire", "le réfectoire", ["refectoire", "manger", "repas", "restauration", "cafeteria", "cafet", "dejeuner"], "Réfectoire"),
       ],
     },
   ],
