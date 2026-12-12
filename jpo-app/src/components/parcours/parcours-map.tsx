@@ -1,31 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Icon } from "@/components/ui/icon";
 import { formatEventTime } from "@/lib/event-format";
 import { useAuthenticatedEvents } from "@/lib/use-authenticated-events";
-import {
-  FLOORS,
-  GEOMETRY,
-  ROOMS,
-  START,
-  START_NODE,
-  STAIR_NAMES,
-  findPath,
-  floorLabel,
-  matchRoom,
-  roomDoor,
-  NODES,
-  type Floor,
-  type PlanNode,
-  type Point,
-  type Room,
-} from "./building-plan";
+import { FLOORS, floorLabel, matchRoom, type Floor, type Room } from "./building-plan";
+import { NAV_ROOMS, NAV_START, along, lengthOf, loadNav, route, stairName, type Nav, type NavPoint, type XZ } from "./nav-3d";
+import type { Plan3DHighlight, Plan3DRoute, Plan3DWalker } from "./plan-3d";
 
 /*
- * Parcours animé d'un visiteur dans l'IUT : il part de l'entrée et rejoint, dans l'ordre
- * des horaires, les salles des ateliers choisis. Le plan change d'étage quand il prend un escalier.
+ * Parcours animé d'un visiteur dans la maquette 3D de l'IUT : un petit bonhomme part de l'entrée et
+ * rejoint, dans l'ordre des horaires, les salles des ateliers choisis, en prenant les vrais escaliers.
  */
+
+// three.js n'est chargé que dans le navigateur (WebGL), dans un morceau séparé
+const Plan3D = dynamic(() => import("./plan-3d").then((m) => m.Plan3D), {
+  ssr: false,
+  loading: () => (
+    <div className="plan3d">
+      <div className="plan3d__status" role="status">
+        <span className="plan3d__spinner" aria-hidden="true" />
+        Chargement de la maquette…
+      </div>
+    </div>
+  ),
+});
 
 type Stop = { id: string; title: string; time: string; lieu: string | null; room: Room | null };
 
@@ -39,80 +39,26 @@ const EXAMPLE_STOPS: Stop[] = [
   { id: "ex-5", title: "Questions sur l’inscription", time: "15:30", lieu: "Scolarité" },
 ].map((stop) => ({ ...stop, room: matchRoom(stop.lieu) }));
 
-/** Cadre de chaque étage, zoomé sur le bâtiment, au même format pour que la carte ne change pas de taille */
-const ASPECT = 0.75;
-function frameOf(floor: Floor) {
-  const box = GEOMETRY[floor].viewBox;
-  const width = Math.max(box.width, box.height / ASPECT);
-  const height = width * ASPECT;
-  return { x: box.x - (width - box.width) / 2, y: box.y - (height - box.height) / 2, width, height };
-}
-
-/** Taille du nom d'une salle pour qu'il tienne dans sa case (sur une ou deux lignes) */
-function labelOf(room: Room, u: number) {
-  const base = 14 * u;
-  const w = room.box.width - 10;
-  const h = room.box.height - 8;
-  const char = 0.58;
-  const one = Math.min(base, w / (room.short.length * char), h / 1.2);
-  const words = room.short.split(" ");
-  if (words.length > 1 && one < base * 0.8) {
-    const longest = Math.max(...words.map((word) => word.length));
-    const two = Math.min(base, w / (longest * char), h / 2.4);
-    if (two > one) return { lines: words.length > 2 ? [words[0], words.slice(1).join(" ")] : words, size: two };
-  }
-  return { lines: [room.short], size: one };
-}
-
 type Item =
-  | { kind: "walk"; leg: number; floor: Floor; points: Point[]; length: number; start: number; duration: number }
-  | { kind: "stairs"; leg: number; from: Floor; to: Floor; stair: string; at: Point; start: number; duration: number }
-  | { kind: "arrive"; leg: number; room: Room; start: number; duration: number };
+  | { kind: "walk"; leg: number; floor: Floor; points: XZ[]; length: number; start: number; duration: number }
+  | { kind: "stairs"; leg: number; from: Floor; to: Floor; stair: string; a: XZ; b: XZ; start: number; duration: number }
+  | { kind: "arrive"; leg: number; room: Room; at: NavPoint; start: number; duration: number };
 
 type Leg = { stop: Stop; room: Room; directions: string[] };
 type WithoutStart<T> = T extends unknown ? Omit<T, "start"> : never;
 
-const SPEED = 560; // unités du plan par seconde
-const STAIR_TIME = 0.75; // secondes par étage
+const SPEED = 12; // mètres par seconde (le bonhomme est pressé)
+const STAIR_TIME = 0.9; // secondes par étage
 const ARRIVE_TIME = 1.4;
+const ENTRANCE = "l’entrée";
 
-const lengthOf = (points: Point[]) =>
-  points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
-
-/** Les points d'une ligne jusqu'à une distance donnée (pour dessiner le chemin parcouru) */
-function partial(points: Point[], distance: number): Point[] {
-  const out: Point[] = [points[0]];
-  let left = distance;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    const step = Math.hypot(b.x - a.x, b.y - a.y);
-    if (left >= step) {
-      out.push(b);
-      left -= step;
-    } else {
-      const k = step === 0 ? 0 : left / step;
-      out.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
-      break;
-    }
-  }
-  return out;
-}
-
-const toPoints = (points: Point[]) => points.map((p) => `${p.x},${p.y}`).join(" ");
-
-const roomCenter = (room: Room): Point => ({
-  x: room.box.x + room.box.width / 2,
-  y: room.box.y + room.box.height / 2,
-});
-
-/** Découpe le chemin en marches (même étage) et en escaliers, et rédige les indications */
-function buildTimeline(stops: Stop[]) {
+/** Découpe chaque trajet en marches et en escaliers, et rédige les indications */
+function buildTimeline(stops: Stop[], nav: Nav) {
   const legs: Leg[] = [];
   const items: Item[] = [];
   let time = 0;
-  let from = START_NODE;
-  let fromLabel = START.label;
+  let from: NavPoint = NAV_START;
+  let fromLabel = ENTRANCE;
 
   const push = (item: WithoutStart<Item>) => {
     items.push({ ...item, start: time } as Item);
@@ -122,51 +68,53 @@ function buildTimeline(stops: Stop[]) {
   for (const stop of stops) {
     if (!stop.room) continue;
     const room = stop.room;
+    const target = NAV_ROOMS[room.id];
     const leg = legs.length;
-    const path = findPath(from, roomDoor(room));
+    if (!target) {
+      legs.push({ stop, room, directions: ["Cette salle n’est pas encore placée sur la maquette."] });
+      continue;
+    }
+    const steps = route(nav, from, target);
     const directions: string[] = [];
 
-    if (path.length <= 1) {
-      directions.push(`Vous êtes déjà sur place : restez dans la salle.`);
+    if (steps.length === 0) {
+      directions.push(
+        from.floor === target.floor && Math.hypot(from.x - target.x, from.z - target.z) < 1
+          ? "Vous êtes déjà sur place : restez dans la salle."
+          : "Itinéraire introuvable sur la maquette : demandez à l’accueil.",
+      );
     } else {
       directions.push(`Depuis ${fromLabel}, suivez le couloir.`);
-      let run: PlanNode[] = [path[0]];
-      for (let i = 1; i < path.length; i++) {
-        const prev = path[i - 1];
-        const node = path[i];
-        if (node.floor === prev.floor) {
-          run.push(node);
-          continue;
-        }
-        // Changement d'étage : on termine la marche puis on regroupe les étages montés d'un coup
-        if (run.length > 1) {
-          const points = run.map(({ x, y }) => ({ x, y }));
-          push({ kind: "walk", leg, floor: run[0].floor, points, length: lengthOf(points), duration: Math.max(lengthOf(points) / SPEED, 0.3) });
-          // Marche entre deux escaliers (ex. traverser le 2e étage pour passer dans le bâtiment B)
-          if (run[0].stair && prev.stair && prev.stair !== run[0].stair) {
-            directions.push(`Au ${floorLabel(prev.floor).toLowerCase()}, suivez le couloir jusqu’à ${STAIR_NAMES[prev.stair]}.`);
+      steps.forEach((step, i) => {
+        if (step.kind === "walk") {
+          const length = lengthOf(step.points);
+          push({ kind: "walk", leg, floor: step.floor, points: step.points, length, duration: Math.max(length / SPEED, 0.3) });
+          // Marche entre deux escaliers différents (ex. traverser le 2e étage pour passer dans le bâtiment B)
+          const before = steps[i - 1];
+          const after = steps[i + 1];
+          if (before?.kind === "stairs" && after?.kind === "stairs" && before.stair !== after.stair) {
+            directions.push(`Au ${floorLabel(step.floor).toLowerCase()}, suivez le couloir jusqu’à ${stairName(after.stair)}.`);
           }
+        } else {
+          const name = stairName(step.stair);
+          push({
+            kind: "stairs",
+            leg,
+            from: step.from,
+            to: step.to,
+            stair: name,
+            a: step.start,
+            b: step.end,
+            duration: STAIR_TIME * Math.abs(step.to - step.from) + 0.4,
+          });
+          directions.push(`${step.to > step.from ? "Montez" : "Descendez"} par ${name} jusqu’au ${floorLabel(step.to).toLowerCase()}.`);
         }
-        let j = i;
-        while (j + 1 < path.length && path[j + 1].floor !== path[j].floor && path[j + 1].stair === node.stair) j++;
-        const target = path[j];
-        const stair = node.stair ? STAIR_NAMES[node.stair] : "l’escalier";
-        const floors = Math.abs(target.floor - prev.floor);
-        push({ kind: "stairs", leg, from: prev.floor, to: target.floor, stair, at: { x: node.x, y: node.y }, duration: STAIR_TIME * floors + 0.4 });
-        directions.push(
-          `${target.floor > prev.floor ? "Montez" : "Descendez"} par ${stair} jusqu’au ${floorLabel(target.floor).toLowerCase()}.`,
-        );
-        run = [target];
-        i = j;
-      }
-      // Dernière marche : jusqu'à la porte puis à l'intérieur de la salle
-      const points = [...run.map(({ x, y }) => ({ x, y })), roomCenter(room)];
-      push({ kind: "walk", leg, floor: room.floor, points, length: lengthOf(points), duration: Math.max(lengthOf(points) / SPEED, 0.3) });
+      });
       directions.push(`Entrez dans la salle : ${room.name}.`);
     }
-    push({ kind: "arrive", leg, room, duration: ARRIVE_TIME });
+    push({ kind: "arrive", leg, room, at: target, duration: ARRIVE_TIME });
     legs.push({ stop, room, directions });
-    from = roomDoor(room);
+    from = target;
     fromLabel = room.phrase;
   }
   return { legs, items, total: time };
@@ -197,10 +145,27 @@ export function ParcoursMap() {
       }));
   }, [isExample, result]);
 
+  // Grille de déplacement de la maquette (chargée une fois)
+  const [nav, setNav] = useState<Nav | null>(null);
+  const [navFailed, setNavFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadNav()
+      .then((loaded) => alive && setNav(loaded))
+      .catch(() => alive && setNavFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // Ateliers retirés du parcours par le visiteur (tous sont pris par défaut)
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const chosen = useMemo(() => stops.filter((stop) => stop.room && !removed.has(stop.id)), [stops, removed]);
-  const { legs, items, total } = useMemo(() => buildTimeline(chosen), [chosen]);
+  const { legs, items, total } = useMemo(() => {
+    if (nav) return buildTimeline(chosen, nav);
+    const waiting = navFailed ? "L’itinéraire n’a pas pu être calculé." : "Calcul de l’itinéraire…";
+    return { legs: chosen.map((stop) => ({ stop, room: stop.room!, directions: [waiting] })), items: [] as Item[], total: 0 };
+  }, [chosen, nav, navFailed]);
 
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -208,6 +173,11 @@ export function ParcoursMap() {
   const [viewFloor, setViewFloor] = useState<Floor | null>(null);
   const frame = useRef<number | null>(null);
   const timeRef = useRef(0);
+
+  const selectFloor = useCallback((id: number) => {
+    setViewFloor(id as Floor);
+    setPlaying(false);
+  }, []);
 
   // Avance (ou recule) le visiteur à l'instant t du parcours
   const seek = (t: number) => {
@@ -266,37 +236,52 @@ export function ParcoursMap() {
   const started = time > 0;
 
   // Étage affiché : celui du visiteur, sauf si on en a choisi un à la main
-  let followFloor: Floor = START.floor;
+  let followFloor: Floor = NAV_START.floor;
   if (current?.kind === "walk") followFloor = current.floor;
   else if (current?.kind === "stairs") followFloor = local < 0.5 ? current.from : current.to;
-  else if (current?.kind === "arrive") followFloor = current.room.floor;
-  if (!started) followFloor = START.floor;
+  else if (current?.kind === "arrive") followFloor = current.at.floor;
+  if (!started) followFloor = NAV_START.floor;
   const floor = viewFloor ?? followFloor;
-  const geometry = GEOMETRY[floor];
-  const VIEW = frameOf(floor);
-  // Échelle des pictos (visiteur, pastilles, entrée) : même taille à l'écran sur tous les étages
-  const U = VIEW.width / 1000;
 
-  // Position du visiteur
-  let marker: Point | null = null;
-  if (current?.kind === "walk") {
-    const pts = partial(current.points, current.length * local);
-    marker = pts[pts.length - 1];
-  } else if (current?.kind === "stairs") {
-    marker = current.at;
-  } else if (current?.kind === "arrive") {
-    marker = roomCenter(current.room);
+  // Le bonhomme : position, étage (ou entre deux étages dans l'escalier) et direction
+  let walker: Plan3DWalker = { x: NAV_START.x, z: NAV_START.z, from: NAV_START.floor, to: NAV_START.floor, t: 0, heading: -Math.PI / 2, moving: false };
+  if (started && current?.kind === "walk") {
+    const { at, heading } = along(current.points, current.length * local);
+    walker = { ...at, from: current.floor, to: current.floor, t: 0, heading, moving: playing && local < 1 };
+  } else if (started && current?.kind === "stairs") {
+    walker = {
+      x: current.a.x + (current.b.x - current.a.x) * local,
+      z: current.a.z + (current.b.z - current.a.z) * local,
+      from: current.from,
+      to: current.to,
+      t: local,
+      heading: Math.atan2(current.b.x - current.a.x, current.b.z - current.a.z),
+      moving: playing,
+    };
+  } else if (started && current?.kind === "arrive") {
+    const previous = items[items.indexOf(current) - 1];
+    const end = previous?.kind === "walk" ? along(previous.points, previous.length) : null;
+    walker = { x: current.at.x, z: current.at.z, from: current.at.floor, to: current.at.floor, t: 0, heading: end?.heading ?? 0, moving: false };
   }
-  if (!started) marker = NODES.get(START_NODE) ?? null;
-  const markerVisible = marker && floor === followFloor;
 
   const currentLeg = current && started ? current.leg : -1;
-  const usedFloors = new Set<Floor>([START.floor, ...legs.map((leg) => leg.room.floor)]);
+  const usedFloors = new Set<Floor>([NAV_START.floor, ...legs.map((leg) => leg.room.floor)]);
   items.forEach((item) => item.kind === "stairs" && usedFloors.add(item.to));
 
-  // Ordre des salles à visiter, pour les numéros sur le plan
-  const order = new Map<string, number[]>();
-  legs.forEach((leg, i) => order.set(leg.room.id, [...(order.get(leg.room.id) ?? []), i + 1]));
+  // Trajets dessinés sur la maquette, et salles du parcours à repérer
+  const routes3d: Plan3DRoute[] = useMemo(
+    () => items.flatMap((item) => (item.kind === "walk" ? [{ floor: item.floor, leg: item.leg, points: item.points }] : [])),
+    [items],
+  );
+  const highlights3d = useMemo(() => {
+    const byRoom = new Map<string, Plan3DHighlight>();
+    legs.forEach((leg, i) => {
+      const entry = byRoom.get(leg.room.id) ?? { name: leg.room.short, numbers: [] };
+      entry.numbers.push(i + 1);
+      byRoom.set(leg.room.id, entry);
+    });
+    return [...byRoom.values()];
+  }, [legs]);
 
   const stairsItem = current?.kind === "stairs" && started && !done ? current : null;
   const stairsFloor = stairsItem
@@ -319,8 +304,9 @@ export function ParcoursMap() {
             const legIndex = legs.findIndex((leg) => leg.stop.id === stop.id);
             const leg = legs[legIndex];
             const active = legIndex !== -1 && legIndex === currentLeg;
-            const legStart = items.find((item) => item.leg === legIndex)?.start ?? 0;
-            const legEnd = items.filter((item) => item.leg === legIndex).reduce((end, item) => item.start + item.duration, 0);
+            const legItems = items.filter((item) => item.leg === legIndex);
+            const legStart = legItems[0]?.start ?? 0;
+            const legEnd = legItems.reduce((end, item) => item.start + item.duration, 0);
             return (
               <li key={stop.id} className={`parcours-stop${active ? " is-active" : ""}${!stop.room ? " is-unknown" : ""}`}>
                 <label className="parcours-stop__head">
@@ -351,10 +337,12 @@ export function ParcoursMap() {
                         <li key={line}>{line}</li>
                       ))}
                     </ul>
-                    <button type="button" className="parcours-stop__play" onClick={() => playFrom(legStart, legEnd)}>
-                      <Icon name="play" size={12} />
-                      Voir ce trajet
-                    </button>
+                    {legItems.length > 0 && (
+                      <button type="button" className="parcours-stop__play" onClick={() => playFrom(legStart, legEnd)}>
+                        <Icon name="play" size={12} />
+                        Voir ce trajet
+                      </button>
+                    )}
                   </div>
                 )}
               </li>
@@ -363,7 +351,7 @@ export function ParcoursMap() {
         </ol>
       </div>
 
-      {/* Plan animé */}
+      {/* Maquette 3D animée */}
       <div className="parcours__stage">
         <div className="parcours__toolbar">
           <div className="parcours__floors" role="group" aria-label="Choisir l’étage affiché">
@@ -373,10 +361,7 @@ export function ParcoursMap() {
                 type="button"
                 className={`parcours__floor${floor === f.id ? " is-active" : ""}${usedFloors.has(f.id) ? " is-used" : ""}`}
                 aria-pressed={floor === f.id}
-                onClick={() => {
-                  setViewFloor(f.id);
-                  setPlaying(false);
-                }}
+                onClick={() => selectFloor(f.id)}
               >
                 {f.short}
               </button>
@@ -387,7 +372,7 @@ export function ParcoursMap() {
               type="button"
               className="button button--primary button--small"
               onClick={() => (playing ? setPlaying(false) : playFrom(done ? 0 : time))}
-              disabled={legs.length === 0}
+              disabled={items.length === 0}
             >
               <Icon name={playing ? "pause" : "play"} size={13} />
               {playing ? "Pause" : done && started ? "Rejouer" : started ? "Reprendre" : "Lancer le parcours"}
@@ -404,185 +389,14 @@ export function ParcoursMap() {
         </div>
 
         <div className="parcours__map">
-          <svg
-            viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
-            role="img"
-            aria-label={`Plan de l’IUT, ${floorLabel(floor).toLowerCase()}`}
-          >
-            <defs>
-              <pattern id="parcours-grid" width={20 * U} height={20 * U} patternUnits="userSpaceOnUse">
-                <path d={`M${20 * U} 0H0V${20 * U}`} fill="none" stroke="#ebe9f5" strokeWidth={U} />
-              </pattern>
-              <pattern id="parcours-hatch" width={9 * U} height={9 * U} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <path d={`M0 0V${9 * U}`} stroke="#d8d6e8" strokeWidth={2.5 * U} />
-              </pattern>
-            </defs>
-            <rect x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height} fill="url(#parcours-grid)" />
-
-            {/* Bâtiment, relevé sur les plans d'évacuation */}
-            <g key={floor} className="parcours-floor">
-              {geometry.outlines.map((d) => (
-                <path key={d} d={d} className="plan-outline" />
-              ))}
-              {geometry.walls.map((d) => (
-                <path key={d} d={d} className="plan-wall" />
-              ))}
-              {geometry.voids.map((zone) => (
-                <path key={zone.d} d={zone.d} className="plan-void" fill="url(#parcours-hatch)" />
-              ))}
-
-              {/* Couloirs */}
-              {geometry.corridors.map((line, i) => (
-                <polyline key={i} points={toPoints(line)} className="plan-corridor" strokeWidth={30} />
-              ))}
-
-              {/* Cloisons */}
-              {geometry.partitions.map(([x1, y1, x2, y2]) => (
-                <line key={`${x1}-${y1}-${x2}-${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} className="plan-partition" />
-              ))}
-              {geometry.walls.map((d) => (
-                <path key={`contour-${d}`} d={d} className="plan-wall-line" />
-              ))}
-              {geometry.voids.map((zone) =>
-                zone.label ? (
-                  <text key={`t${zone.d}`} x={zone.at.x} y={zone.at.y} textAnchor="middle" dominantBaseline="middle" className="plan-note">
-                    {zone.label}
-                  </text>
-                ) : null,
-              )}
-
-              {/* Salles des ateliers */}
-              {ROOMS.filter((room) => room.floor === floor).map((room) => {
-                const numbers = order.get(room.id);
-                const isTarget = current?.kind === "arrive" && current.room.id === room.id && started;
-                const { lines, size } = labelOf(room, U);
-                const cx = room.box.x + room.box.width / 2;
-                const cy = room.box.y + room.box.height / 2;
-                return (
-                  <g key={room.id} className={`plan-room${numbers ? " is-stop" : ""}${isTarget ? " is-target" : ""}`}>
-                    <title>{room.name}</title>
-                    {room.path ? (
-                      <path d={room.path} />
-                    ) : (
-                      <rect x={room.box.x + 3} y={room.box.y + 3} width={room.box.width - 6} height={room.box.height - 6} rx={3 * U} />
-                    )}
-                    <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: size }}>
-                      {lines.map((line, i) => (
-                        <tspan key={line} x={cx} dy={i === 0 ? `${-(lines.length - 1) * 0.55}em` : "1.1em"}>
-                          {line}
-                        </tspan>
-                      ))}
-                    </text>
-                    {numbers && (
-                      <g transform={`translate(${room.box.x + room.box.width - 4} ${room.box.y + 4}) scale(${U})`}>
-                        <circle r="11" className="plan-room__badge" />
-                        <text y="4" textAnchor="middle" className="plan-room__badge-text">
-                          {numbers.join(",")}
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-
-              {/* Rotondes sans fonction particulière */}
-              {geometry.rounds.map((round) => (
-                <circle key={`r-${round.cx}`} cx={round.cx} cy={round.cy} r={round.r} className="plan-round" />
-              ))}
-
-$1
-              {geometry.toilets.map((box) => (
-                <g key={`wc-${box.x}-${box.y}`} className="plan-toilets plan-toilets--box">
-                  <title>Toilettes</title>
-                  <rect {...box} rx={2 * U} />
-                  <text x={box.x + box.width / 2} y={box.y + box.height / 2} textAnchor="middle" dominantBaseline="middle">
-                    WC
-                  </text>
-                </g>
-              ))}
-
-$1
-              {geometry.wc && (
-                <g className="plan-toilets">
-                  <title>Toilettes</title>
-                  <circle cx={geometry.wc.cx} cy={geometry.wc.cy} r={geometry.wc.r} />
-                  <text x={geometry.wc.cx} y={geometry.wc.cy} textAnchor="middle" dominantBaseline="middle">
-                    WC
-                  </text>
-                </g>
-              )}
-
-              {/* Escaliers : marches dans le sens de la longueur */}
-              {geometry.stairs.map((stair) => {
-                const { x, y, width, height } = stair.box;
-                const vertical = height > width;
-                const steps = Math.max(3, Math.round((vertical ? height : width) / 12));
-                return (
-                  <g key={stair.id} className="plan-stairs">
-                    <title>{STAIR_NAMES[stair.id]}</title>
-                    <rect x={x} y={y} width={width} height={height} />
-                    {Array.from({ length: steps - 1 }, (_, i) => {
-                      const k = (i + 1) / steps;
-                      return vertical ? (
-                        <line key={i} x1={x} x2={x + width} y1={y + height * k} y2={y + height * k} />
-                      ) : (
-                        <line key={i} x1={x + width * k} x2={x + width * k} y1={y} y2={y + height} />
-                      );
-                    })}
-                  </g>
-                );
-              })}
-
-              {/* Ascenseurs */}
-              {geometry.lifts.map((lift) => (
-                <g key={`${lift.x}-${lift.y}`} className="plan-lift" transform={`translate(${lift.x} ${lift.y}) scale(${U})`}>
-                  <title>Ascenseur</title>
-                  <rect x="-8" y="-8" width="16" height="16" rx="2" />
-                  <path d="M-4 -1 L0 -5 L4 -1 M-4 2 L0 6 L4 2" />
-                </g>
-              ))}
-
-              {/* Entrée */}
-              {floor === START.floor && (
-                <g className="plan-entrance" transform={`translate(${START.x} ${START.y}) scale(${U})`}>
-                  <circle r="8" />
-                  <text x="13" y="5">
-                    Entrée
-                  </text>
-                </g>
-              )}
-
-              {/* Trajets : tout le parcours en pointillés, le chemin déjà fait en couleur */}
-              {items.map((item, i) =>
-                item.kind === "walk" && item.floor === floor ? (
-                  <polyline key={`all-${i}`} points={toPoints(item.points)} className="plan-route" />
-                ) : null,
-              )}
-              {started &&
-                items.map((item, i) => {
-                  if (item.kind !== "walk" || item.floor !== floor || item.start > time) return null;
-                  const progress = Math.min((time - item.start) / item.duration, 1);
-                  const isCurrentLeg = item.leg === currentLeg;
-                  return (
-                    <polyline
-                      key={`done-${i}`}
-                      points={toPoints(partial(item.points, item.length * progress))}
-                      className={`plan-route-done${isCurrentLeg ? "" : " is-past"}`}
-                    />
-                  );
-                })}
-
-              {/* Le visiteur */}
-              {markerVisible && marker && (
-                <g className={`plan-visitor${playing ? " is-moving" : ""}`} transform={`translate(${marker.x} ${marker.y}) scale(${U})`}>
-                  <circle r="22" className="plan-visitor__pulse" />
-                  <circle r="13" className="plan-visitor__dot" />
-                  <circle r="4.5" cy="-3" className="plan-visitor__head" />
-                  <path d="M-6 7 Q0 0 6 7" className="plan-visitor__body" />
-                </g>
-              )}
-            </g>
-          </svg>
+          <Plan3D
+            floor={floor}
+            highlights={highlights3d}
+            onSelectFloor={selectFloor}
+            walker={walker}
+            routes={routes3d}
+            activeLeg={currentLeg}
+          />
 
           {/* Changement d'étage */}
           {stairsItem && stairsFloor !== null && (
@@ -612,9 +426,9 @@ $1
         </div>
         <p className="parcours__legend">
           <span className="parcours__legend-route" /> Trajet prévu
-          <span className="parcours__legend-done" /> Déjà parcouru
+          <span className="parcours__legend-done" /> Trajet en cours
           <span className="parcours__legend-stairs" /> Escaliers
-          <em>Redessiné d’après les plans d’évacuation de l’IUT.</em>
+          <em>Maquette tirée du modèle 3D de l’IUT.</em>
         </p>
       </div>
     </div>
