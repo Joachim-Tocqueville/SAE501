@@ -142,6 +142,10 @@ function buildTimeline(stops: Stop[]) {
         if (run.length > 1) {
           const points = run.map(({ x, y }) => ({ x, y }));
           push({ kind: "walk", leg, floor: run[0].floor, points, length: lengthOf(points), duration: Math.max(lengthOf(points) / SPEED, 0.3) });
+          // Marche entre deux escaliers (ex. traverser le 2e étage pour passer dans le bâtiment B)
+          if (run[0].stair && prev.stair && prev.stair !== run[0].stair) {
+            directions.push(`Au ${floorLabel(prev.floor).toLowerCase()}, suivez le couloir jusqu’à ${STAIR_NAMES[prev.stair]}.`);
+          }
         }
         let j = i;
         while (j + 1 < path.length && path[j + 1].floor !== path[j].floor && path[j + 1].stair === node.stair) j++;

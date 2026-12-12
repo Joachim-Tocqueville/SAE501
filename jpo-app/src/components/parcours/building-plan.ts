@@ -12,6 +12,9 @@
  *  - rez-de-chaussée : plan d'ensemble, tourné d'un quart de tour.
  *
  * Orientation : l'aile courbe en bas, l'aile nord (salles 3xx…) en haut.
+ * Bâtiments : l'aile courbe est le bâtiment A (entrée, amphis, administration), l'aile nord le bâtiment B
+ * (salles MMI, réfectoire au rez-de-chaussée). On ne passe de A à B qu'au 2e étage : pour aller dans B,
+ * on entre par A, on monte au 2e, on traverse, puis on monte ou descend par les escaliers de B.
  * Pour ajouter une salle : une entrée dans ROOMS ; sa porte se place seule sur le couloir le plus proche.
  */
 
@@ -48,8 +51,8 @@ export const STAIR_NAMES: Record<StairId, string> = {
   principal: "l’escalier principal",
   est: "l’escalier est",
   sudest: "l’escalier du bout de l’aile",
-  aile: "l’escalier de l’aile nord",
-  fond: "l’escalier du fond de l’aile nord",
+  aile: "l’escalier du bâtiment B",
+  fond: "l’escalier du fond du bâtiment B",
 };
 
 /* ---------- Salles ---------- */
@@ -179,7 +182,10 @@ const PLAN: Record<Floor, Part[]> = {
       ],
       corridors: [
         [[365, 1190], [365, 1440], [330, 1500], [320, 1600], [330, 1800], [340, 2000], [345, 2180]],
-        [[330, 1500], [395, 1500], [461.5, 1546.7], [752.7, 1546.7], [752.7, 1676]],
+        // Passage de l'entrée (côté bâtiment A)
+        [[330, 1500], [395, 1500]],
+        // Annexe : base du bâtiment B, desservie seulement par son escalier (pas de passage avec A au RDC)
+        [[461.5, 1546.7], [752.7, 1546.7], [752.7, 1676]],
       ],
       stairs: [
         { id: "ouest", a: [345, 1180], b: [385, 1260] },
@@ -331,7 +337,8 @@ const PLAN: Record<Floor, Part[]> = {
         [[1062, 460], [1090, 560]],
         [[1062, 615], [1090, 690]],
       ],
-      corridors: [[[1100, 1107], [1100, 445], [1230, 445]]],
+      // Pas de passage vers l'aile courbe à cet étage : le couloir s'arrête au mur
+      corridors: [[[1100, 1000], [1100, 445], [1230, 445]]],
       stairs: [
         { id: "aile", a: [1090, 815], b: [1135, 900] },
         { id: "fond", a: [1137, 450], b: [1232, 500] },
