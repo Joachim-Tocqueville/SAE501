@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { EventRegistration } from "@/components/programme/event-registration";
@@ -9,26 +8,16 @@ import {
   formatEventDuration,
   formatEventTime,
 } from "@/lib/event-format";
-import { useAuthenticatedEvents } from "@/lib/use-authenticated-events";
+import { useEvents } from "@/lib/use-events";
 
 const INITIAL_EVENT_COUNT = 4;
 
 export function ProgrammeEvents() {
-  const result = useAuthenticatedEvents();
+  const result = useEvents();
   const [showAllEvents, setShowAllEvents] = useState(false);
 
   if (result.status === "loading") {
     return <p role="status">Chargement des événements…</p>;
-  }
-  if (result.status === "unauthenticated") {
-    return (
-      <div className="event-list-message">
-        <p>Connectez-vous pour consulter le programme de la journée.</p>
-        <Link className="button button--primary button--small" href="/inscription#connexion">
-          Se connecter
-        </Link>
-      </div>
-    );
   }
   if (result.status === "error") {
     return (

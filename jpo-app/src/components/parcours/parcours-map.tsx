@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Icon } from "@/components/ui/icon";
 import { formatEventTime } from "@/lib/event-format";
-import { useAuthenticatedEvents } from "@/lib/use-authenticated-events";
+import { useEvents } from "@/lib/use-events";
 import { FLOORS, floorLabel, matchRoom, type Floor, type Room } from "./building-plan";
 import { NAV_ROOMS, NAV_START, along, lengthOf, loadNav, route, stairName, type Nav, type NavPoint, type XZ } from "./nav-3d";
 import type { Plan3DHighlight, Plan3DRoute, Plan3DWalker } from "./plan-3d";
@@ -129,7 +129,7 @@ function stateAt(items: Item[], t: number) {
 }
 
 export function ParcoursMap() {
-  const result = useAuthenticatedEvents();
+  const result = useEvents();
   const isExample = result.status !== "ready" || result.events.length === 0;
 
   const stops: Stop[] = useMemo(() => {

@@ -8,10 +8,10 @@ import {
   formatEventTime,
 } from "@/lib/event-format";
 import { EventRegistration } from "@/components/programme/event-registration";
-import { useAuthenticatedEvents } from "@/lib/use-authenticated-events";
+import { useEvents } from "@/lib/use-events";
 
 export function Activities() {
-  const result = useAuthenticatedEvents();
+  const result = useEvents();
   const events =
     result.status === "ready"
       ? result.events
@@ -33,14 +33,6 @@ export function Activities() {
       </header>
 
       {result.status === "loading" && <p role="status">Chargement des activités…</p>}
-      {result.status === "unauthenticated" && (
-        <div className="event-list-message">
-          <p>Connectez-vous pour consulter les prochaines activités.</p>
-          <Link className="button button--primary button--small" href="/inscription#connexion">
-            Se connecter
-          </Link>
-        </div>
-      )}
       {result.status === "error" && (
         <p className="form-message form-message--error" role="alert">
           {result.errorMessage}

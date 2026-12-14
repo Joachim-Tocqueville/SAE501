@@ -11,18 +11,17 @@ import {
 import { isEventDTO, type EventDTO } from "@/lib/admin-types";
 
 type LoadedEvents = {
-  role: AuthRole;
+  role: AuthRole | "anonymous";
   events: EventDTO[];
   errorMessage: string | null;
 };
 
-type AuthenticatedEventsResult =
+type EventsResult =
   | { status: "loading"; events: []; errorMessage: "" }
-  | { status: "unauthenticated"; events: []; errorMessage: "" }
   | { status: "error"; events: []; errorMessage: string }
   | { status: "ready"; events: EventDTO[]; errorMessage: "" };
 
-export function useAuthenticatedEvents(): AuthenticatedEventsResult {
+export function useEvents(): EventsResult {
   const role = useSyncExternalStore<AuthRole | "anonymous" | "loading">(
     subscribeAuthSession,
     getAuthRoleSnapshot,
@@ -31,26 +30,28 @@ export function useAuthenticatedEvents(): AuthenticatedEventsResult {
   const [loaded, setLoaded] = useState<LoadedEvents | null>(null);
 
   useEffect(() => {
-    if (role !== "ADMIN" && role !== "PARTICIPANT") return;
+    if (role === "loading") return;
 
     const session = readAuthSession();
-    if (!session || session.role !== role) return;
+    if (role !== "anonymous" && (!session || session.role !== role)) return;
 
-    const requestedRole: AuthRole = role;
-    const token = session.token;
+    const requestedRole = role;
+    const token = session?.token;
     const controller = new AbortController();
     const endpoint =
       requestedRole === "ADMIN"
         ? "http://localhost:8080/api/admin/evenements"
-        : "http://localhost:8080/api/participant/evenements";
+        : requestedRole === "PARTICIPANT"
+          ? "http://localhost:8080/api/participant/evenements"
+          : "http://localhost:8080/api/evenements";
 
     async function loadEvents() {
       try {
         const response = await fetch(endpoint, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           signal: controller.signal,
         });
-        if (response.status === 401 || response.status === 403) {
+        if (token && (response.status === 401 || response.status === 403)) {
           clearAuthSession(token);
         }
         if (!response.ok) {
@@ -89,7 +90,6 @@ export function useAuthenticatedEvents(): AuthenticatedEventsResult {
   }, [role]);
 
   if (role === "loading") return { status: "loading", events: [], errorMessage: "" };
-  if (role === "anonymous") return { status: "unauthenticated", events: [], errorMessage: "" };
   if (!loaded || loaded.role !== role) {
     return { status: "loading", events: [], errorMessage: "" };
   }
