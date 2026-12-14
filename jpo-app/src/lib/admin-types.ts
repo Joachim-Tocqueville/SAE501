@@ -20,6 +20,7 @@ export type EventDTO = {
   capaciteMax: number | null;
   nombreInscrits: number;
   placesRestantes: number | null;
+  inscrit?: boolean;
 };
 
 export type ParticipantAdminDTO = {
@@ -60,7 +61,8 @@ export function isEventDTO(value: unknown): value is EventDTO {
     typeof value.nombreInscrits === "number" &&
     "placesRestantes" in value &&
     ((value.capaciteMax === null && value.placesRestantes === null) ||
-      (typeof value.capaciteMax === "number" && typeof value.placesRestantes === "number"))
+      (typeof value.capaciteMax === "number" && typeof value.placesRestantes === "number")) &&
+    (!("inscrit" in value) || typeof value.inscrit === "boolean")
   );
 }
 

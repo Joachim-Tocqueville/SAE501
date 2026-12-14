@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -23,6 +23,7 @@ const navigation = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const authRole = useSyncExternalStore(
     subscribeAuthSession,
@@ -30,6 +31,7 @@ export function SiteHeader() {
     () => "anonymous",
   );
   const isAdmin = authRole === "ADMIN";
+  const isParticipant = authRole === "PARTICIPANT";
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -93,6 +95,11 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+  const logout = () => {
+    clearAuthSession();
+    closeMenu();
+    router.replace("/");
+  };
 
   return (
     <header className="site-header" ref={headerRef}>
@@ -123,9 +130,18 @@ export function SiteHeader() {
 
       <div className="header-actions">
         {isAdmin ? (
-          <Link className="button button--primary button--small" href="/dashboard">
-            Dashboard
-          </Link>
+          <>
+            <button className="button button--logout button--small" type="button" onClick={logout}>
+              Se déconnecter
+            </button>
+            <Link className="button button--primary button--small" href="/dashboard">
+              Dashboard
+            </Link>
+          </>
+        ) : isParticipant ? (
+          <button className="button button--logout button--small" type="button" onClick={logout}>
+            Se déconnecter
+          </button>
         ) : (
           <Link className="button button--primary button--small" href="/inscription">
             S’inscrire
@@ -162,9 +178,18 @@ export function SiteHeader() {
         {/* Sur mobile et tablette, le bouton de l'en-tête passe dans le menu */}
         <span className="mobile-nav__actions">
           {isAdmin ? (
-            <Link className="button button--primary button--small" href="/dashboard" onClick={closeMenu}>
-              Dashboard
-            </Link>
+            <>
+              <button className="button button--logout button--small" type="button" onClick={logout}>
+                Se déconnecter
+              </button>
+              <Link className="button button--primary button--small" href="/dashboard" onClick={closeMenu}>
+                Dashboard
+              </Link>
+            </>
+          ) : isParticipant ? (
+            <button className="button button--logout button--small" type="button" onClick={logout}>
+              Se déconnecter
+            </button>
           ) : (
             <Link className="button button--primary button--small" href="/inscription" onClick={closeMenu}>
               S’inscrire

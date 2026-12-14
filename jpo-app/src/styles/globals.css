@@ -78,6 +78,18 @@ a {
   box-shadow: 0 5px 14px #211b6125;
 }
 
+.button--logout {
+  border-color: #4a44b0;
+  color: var(--color-purple);
+  background: #fff;
+}
+
+.button--logout:hover {
+  border-color: #4a44b0;
+  color: var(--color-purple);
+  background: #fff;
+}
+
 .button--outline {
   border-color: #4a44b0;
   color: var(--color-purple);

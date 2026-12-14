@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   parseAuthSession,
   readAuthSession,
@@ -45,9 +46,9 @@ function getApiErrorMessage(payload: unknown) {
 }
 
 export function RegistrationForm() {
+  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("register");
   const [submitted, setSubmitted] = useState(false);
-  const [loginSucceeded, setLoginSucceeded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [profile, setProfile] = useState("");
@@ -58,7 +59,6 @@ export function RegistrationForm() {
       if (!readAuthSession()) {
         setMode("login");
         setSubmitted(false);
-        setLoginSucceeded(false);
         setErrorMessage("");
       }
     });
@@ -73,14 +73,12 @@ export function RegistrationForm() {
   function selectMode(nextMode: AuthMode) {
     setMode(nextMode);
     setSubmitted(false);
-    setLoginSucceeded(false);
     setErrorMessage("");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(false);
-    setLoginSucceeded(false);
     setErrorMessage("");
     setIsSubmitting(true);
 
@@ -157,7 +155,7 @@ export function RegistrationForm() {
         return;
       }
 
-      setLoginSucceeded(true);
+      router.replace(credentials.role === "ADMIN" ? "/dashboard" : "/");
     }
 
     setIsSubmitting(false);
@@ -284,18 +282,13 @@ export function RegistrationForm() {
       <button
         className="button button--primary"
         type="submit"
-        disabled={isSubmitting || (mode === "login" && loginSucceeded)}
+        disabled={isSubmitting}
       >
         {isSubmitting ? "Envoi en cours…" : isRegistering ? "Créer mon compte" : "Se connecter"}
       </button>
       {submitted && (
         <p className="form-message" role="status">
           Compte créé. Consultez votre boîte mail pour confirmer votre adresse.
-        </p>
-      )}
-      {loginSucceeded && (
-        <p className="form-message" role="status">
-          Connexion réussie. Votre session est enregistrée pour cet onglet.
         </p>
       )}
       {errorMessage && (

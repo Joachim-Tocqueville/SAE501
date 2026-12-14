@@ -488,6 +488,28 @@
   gap: 4px;
   margin: 8px 0 0;
   color: var(--color-muted);
+}
+
+.activity-card .event-registration__seats {
+  font-size: 12px;
+}
+
+.activity-card .event-registration__button {
+  margin-top: 10px;
+}
+
+.event-registration__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
+.activity-card .event-registration__status {
+  display: inline-block;
+  margin-top: 10px;
+  color: #267c71;
+  font-size: 13px;
+  font-weight: 700;
   font-size: 14px;
 }
 
