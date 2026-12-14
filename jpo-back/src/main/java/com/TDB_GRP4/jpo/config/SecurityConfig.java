@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Règles de sécurité de l'API :
  * - /api/auth/** : public (login, inscription...)
+ * - GET /api/evenements : public (consultation du programme)
  * - /api/quiz/** et /api/jeu/** : public (mini-jeux du site, sans compte)
  * - /api/admin/** : réservé aux admins
  * - /api/participant/** : réservé aux participants
@@ -51,6 +53,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/evenements").permitAll()
                 .requestMatchers("/api/quiz/**", "/api/jeu/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/participant/**").hasRole("PARTICIPANT")
@@ -67,15 +70,16 @@ public class SecurityConfig {
     }
 
     /**
-     * Ignore le token sur les routes publiques (/api/auth/**, /api/quiz/**, /api/jeu/**) : sinon un token
-     * expiré, encore stocké par le front, empêcherait de se reconnecter ou de jouer (401).
+     * Ignore le token sur les routes publiques (/api/auth/**, GET /api/evenements, /api/quiz/**,
+     * /api/jeu/**) : sinon un token expiré, encore stocké par le front, empêcherait de se reconnecter ou de jouer
+     * (401).
      */
     private BearerTokenResolver lecteurDeToken() {
         DefaultBearerTokenResolver parDefaut = new DefaultBearerTokenResolver();
         return request -> {
             String chemin = request.getRequestURI().substring(request.getContextPath().length());
-            boolean publique = chemin.startsWith("/api/auth/") || chemin.startsWith("/api/quiz/")
-                    || chemin.startsWith("/api/jeu/");
+            boolean publique = chemin.equals("/api/evenements") || chemin.startsWith("/api/auth/")
+                    || chemin.startsWith("/api/quiz/") || chemin.startsWith("/api/jeu/");
             return publique ? null : parDefaut.resolve(request);
         };
     }

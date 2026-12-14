@@ -196,6 +196,18 @@ class EvenementAdminControllerTest {
     }
 
     @Test
+    void listerPublic_sansToken_200() throws Exception {
+        evenementRepository.save(new Evenement("Accueil public", "Présentation du programme",
+                TypeEvenement.ACCUEIL, JPO.withHour(9).withMinute(30), JPO.withHour(10), "Hall", 40));
+
+        mockMvc.perform(get("/api/evenements"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].titre").value("Accueil public"))
+                .andExpect(jsonPath("$[0].placesRestantes").value(40))
+                .andExpect(jsonPath("$[0].inscrit").doesNotExist());
+    }
+
+    @Test
     void trouver_avecInscrits_compteEtPlacesRestantes() throws Exception {
         Evenement e = atelierAvecDeuxInscrits();
 
