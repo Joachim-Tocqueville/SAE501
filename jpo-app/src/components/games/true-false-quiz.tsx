@@ -116,7 +116,7 @@ export function TrueFalseQuiz() {
           </h2>
           <p>
             Maths, stages, alternance, 3D… Saurez-vous démêler le vrai du faux sur le BUT MMI ? Une explication
-            après chaque réponse : vous en saurez plus en 2 minutes qu’avec une brochure.
+            après chaque réponse : vous en saurez plus en 2 minutes.
           </p>
           <ul className="tf-chips" aria-label="Le défi en bref">
             <li>{perGame} questions</li>
@@ -127,7 +127,6 @@ export function TrueFalseQuiz() {
             Relever le défi
             <Icon name="arrow" size={18} />
           </button>
-          <p className="tf-privacy">Réponses comptées de façon anonyme, pour savoir quelles idées reçues expliquer le jour J.</p>
         </div>
 
         <div className="tf-intro__visual" aria-hidden="true">

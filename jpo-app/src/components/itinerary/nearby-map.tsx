@@ -11,9 +11,9 @@ import { Icon } from "@/components/ui/icon";
 const IUT = "IUT de Meaux, 17 rue Jablinot, 77100 Meaux";
 
 const categories = {
-  manger: "Manger",
+  manger: "Fast Food",
   boulangerie: "Boulangeries",
-  courses: "Courses",
+  courses: "Supermarchés",
   culture: "Culture & sorties",
   balade: "Balades & patrimoine",
   sport: "Sport",
@@ -52,8 +52,8 @@ const places: Place[] = [
     id: "burger-king",
     category: "manger",
     name: "Burger King",
-    text: "Fast-food sur l’avenue de la Victoire.",
-    query: "Burger King avenue de la Victoire Meaux",
+    text: "Fast-food sur l'Avenue de la Haute Borne, 77100 Mareuil-lès-Meaux.",
+    query: "ZAC de la Haute Borne, Avenue de la Haute Borne, 77100 Mareuil-lès-Meaux",
   },
   {
     id: "mcdonalds",
@@ -62,6 +62,14 @@ const places: Place[] = [
     text: "Avec drive, un peu plus loin du centre.",
     address: "Avenue du Président Salvador Allende",
     query: "McDonald's avenue du Président Salvador Allende, 77100 Meaux",
+  },
+  {
+    id: "C'est bon",
+    category: "manger",
+    name: "C'est bon",
+    text: "Traiteur asiatique à 2 pas de l'IUT.",
+    address: "Rue du Commandant Berge",
+    query: "C'est bon rue du Commandant Berge, 77100 Meaux",
   },
 
   // Boulangeries
