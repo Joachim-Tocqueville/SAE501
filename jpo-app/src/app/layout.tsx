@@ -10,6 +10,7 @@ import "@/styles/home.css";
 import "@/styles/pages.css";
 import "@/styles/dashboard.css";
 import "@/styles/games.css";
+import "@/styles/arcade317.css";
 
 // Police de la charte graphique (Figma) : DM Sans
 const dmSans = DM_Sans({
