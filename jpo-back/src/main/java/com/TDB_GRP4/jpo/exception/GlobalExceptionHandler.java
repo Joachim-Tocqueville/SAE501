@@ -67,6 +67,16 @@ public class GlobalExceptionHandler {
         return erreur(HttpStatus.NOT_FOUND, e.getMessage(), null);
     }
 
+    @ExceptionHandler(CodePresenceInvalideException.class)
+    public ResponseEntity<ErreurResponse> codePresenceInvalide(CodePresenceInvalideException e) {
+        return erreur(HttpStatus.FORBIDDEN, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(PresenceRefuseeException.class)
+    public ResponseEntity<ErreurResponse> presenceRefusee(PresenceRefuseeException e) {
+        return erreur(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErreurResponse> validation(MethodArgumentNotValidException e) {
         Map<String, String> erreurs = new LinkedHashMap<>();

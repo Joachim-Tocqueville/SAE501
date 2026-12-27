@@ -1,6 +1,8 @@
 package com.TDB_GRP4.jpo.modele;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,6 +15,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
 
 @Entity
 public class Evenement {
@@ -30,6 +33,10 @@ public class Evenement {
     private LocalDateTime dateFin;
     private String lieu;
     private Integer capaciteMax;
+
+    /** Code secret contenu dans le QR code de l'atelier : il permet de confirmer sa présence. Jamais renvoyé dans un DTO. */
+    @Column(unique = true, length = 32)
+    private String codePresence;
 
     @OneToMany(mappedBy = "evenement")
     private List<Inscription> inscriptions = new ArrayList<>();
@@ -68,6 +75,27 @@ public class Evenement {
 
     public Boolean estComplet() {
         return placesRestantes() == 0;
+    }
+
+    private static final SecureRandom ALEATOIRE = new SecureRandom();
+
+    /** Donne un code à un atelier qui n'en a pas encore (création). */
+    @PrePersist
+    void genererCodeSiAbsent() {
+        if (codePresence == null) {
+            regenererCodePresence();
+        }
+    }
+
+    /** Nouveau code aléatoire (22 caractères, utilisable dans une URL) : l'ancien QR code ne marche plus. */
+    public void regenererCodePresence() {
+        byte[] octets = new byte[16];
+        ALEATOIRE.nextBytes(octets);
+        codePresence = Base64.getUrlEncoder().withoutPadding().encodeToString(octets);
+    }
+
+    public String getCodePresence() {
+        return codePresence;
     }
 
     public void ajouterRessource(Ressource ressource) {

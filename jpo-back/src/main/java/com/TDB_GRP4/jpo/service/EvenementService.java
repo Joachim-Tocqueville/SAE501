@@ -16,6 +16,7 @@ import com.TDB_GRP4.jpo.modele.Evenement;
 import com.TDB_GRP4.jpo.modele.Inscription;
 import com.TDB_GRP4.jpo.repository.EvenementRepository;
 import com.TDB_GRP4.jpo.repository.InscriptionRepository;
+import com.TDB_GRP4.jpo.repository.RetourRepository;
 
 /** Gestion des ateliers (événements) par l'admin. */
 @Service
@@ -23,13 +24,15 @@ public class EvenementService {
 
     private final EvenementRepository evenementRepository;
     private final InscriptionRepository inscriptionRepository;
+    private final RetourRepository retourRepository;
     private final EmailService emailService;
     private final TransactionTemplate transactionTemplate;
 
     public EvenementService(EvenementRepository evenementRepository, InscriptionRepository inscriptionRepository,
-                            EmailService emailService, TransactionTemplate transactionTemplate) {
+                            RetourRepository retourRepository, EmailService emailService, TransactionTemplate transactionTemplate) {
         this.evenementRepository = evenementRepository;
         this.inscriptionRepository = inscriptionRepository;
+        this.retourRepository = retourRepository;
         this.emailService = emailService;
         this.transactionTemplate = transactionTemplate;
     }
@@ -78,7 +81,7 @@ public class EvenementService {
     }
 
     /**
-     * Supprime l'atelier, ses inscriptions et ses ressources, puis prévient chaque inscrit par mail.
+     * Supprime l'atelier, ses avis, ses inscriptions et ses ressources, puis prévient chaque inscrit par mail.
      * Pas de @Transactional sur la méthode : la suppression est enregistrée en base (transaction
      * ci-dessous) avant l'envoi des mails, pour ne jamais annoncer une annulation qui a échoué.
      */
@@ -89,6 +92,7 @@ public class EvenementService {
             List<InscritAPrevenir> inscrits = inscriptions.stream()
                     .map(i -> new InscritAPrevenir(i.getParticipant().getEmail(), i.getParticipant().getPrenom()))
                     .toList();
+            retourRepository.supprimerPourEvenement(id);
             inscriptionRepository.deleteAll(inscriptions);
             evenementRepository.delete(e);
             return new AtelierSupprime(e.getTitre(), e.getDateDebut(), inscrits);
