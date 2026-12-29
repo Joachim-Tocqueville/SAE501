@@ -6,6 +6,7 @@ import { DashboardStats } from "@/components/admin/dashboard-stats";
 import { EventManager } from "@/components/admin/event-manager";
 import { ParticipantManager } from "@/components/admin/participant-manager";
 import { QuizAdmin } from "@/components/admin/quiz-admin";
+import { SurveyResults } from "@/components/admin/survey-results";
 import { Icon } from "@/components/ui/icon";
 import {
   isEventDTO,
@@ -19,6 +20,7 @@ import {
   readAuthSession,
   subscribeAuthSession,
 } from "@/lib/auth-session";
+import { API_URL } from "@/lib/api";
 
 type DashboardData = {
   participants: ParticipantAdminDTO[];
@@ -30,6 +32,7 @@ const dashboardSections = [
   { id: "events", label: "Événements", icon: "calendar" },
   { id: "users", label: "Utilisateurs", icon: "users" },
   { id: "quiz", label: "Vrai ou faux", icon: "check" },
+  { id: "survey", label: "Questionnaire", icon: "mail" },
 ] as const;
 
 type DashboardSection = (typeof dashboardSections)[number]["id"];
@@ -51,6 +54,10 @@ const sectionContent: Record<DashboardSection, { title: string; description: str
     title: "Vrai ou faux MMI",
     description:
       "Les réponses anonymes des visiteurs au mini-jeu, et les questions posées : ajoute, corrige ou masque une question.",
+  },
+  survey: {
+    title: "Questionnaire de satisfaction",
+    description: "Les réponses anonymes des visiteurs sur l’ensemble de la journée portes ouvertes.",
   },
 };
 
@@ -83,11 +90,11 @@ export default function DashboardPage() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
         const [participantsResponse, ateliersResponse] = await Promise.all([
-          fetch("http://localhost:8080/api/admin/participants", {
+          fetch(`${API_URL}/admin/participants`, {
             headers,
             signal: controller.signal,
           }),
-          fetch("http://localhost:8080/api/admin/evenements", {
+          fetch(`${API_URL}/admin/evenements`, {
             headers,
             signal: controller.signal,
           }),
@@ -138,6 +145,7 @@ export default function DashboardPage() {
     events: data ? data.ateliers.length : null,
     users: data ? data.participants.length : null,
     quiz: null,
+    survey: null,
   };
 
   if (role === "loading") {
@@ -157,7 +165,7 @@ export default function DashboardPage() {
           </span>
           <h1>Espace administrateur</h1>
           <p role="alert">Cette page est réservée aux administrateurs.</p>
-          <Link className="button button--primary" href="/inscription#connexion">
+          <Link className="button button--primary" href="/inscription?mode=connexion#connexion">
             Se reconnecter
           </Link>
         </div>
@@ -255,6 +263,7 @@ export default function DashboardPage() {
               />
             )}
             {activeSection === "quiz" && <QuizAdmin />}
+            {activeSection === "survey" && <SurveyResults />}
           </>
         ) : (
           <div className="dash-loading" role="status">

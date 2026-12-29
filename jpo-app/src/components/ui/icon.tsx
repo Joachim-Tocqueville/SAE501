@@ -28,10 +28,19 @@ type IconName =
   | "search"
   | "close"
   | "sidebar"
-  | "arrowUp";
+  | "arrowUp"
+  | "qrcode";
 
 const paths: Record<IconName, ReactNode> = {
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  qrcode: (
+    <>
+      <rect x="4" y="4" width="6" height="6" rx="1" />
+      <rect x="14" y="4" width="6" height="6" rx="1" />
+      <rect x="4" y="14" width="6" height="6" rx="1" />
+      <path d="M14 14h2v2h-2zM20 14v2M18 18h2v2M14 20h1" />
+    </>
+  ),
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />

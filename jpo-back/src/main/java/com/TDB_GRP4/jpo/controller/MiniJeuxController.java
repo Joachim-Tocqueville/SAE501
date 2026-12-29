@@ -14,6 +14,7 @@ import com.TDB_GRP4.jpo.dto.QuestionVraiFauxDTO;
 import com.TDB_GRP4.jpo.dto.ReponseVraiFauxRequest;
 import com.TDB_GRP4.jpo.dto.ScoreDTO;
 import com.TDB_GRP4.jpo.dto.ScoreRequest;
+import com.TDB_GRP4.jpo.modele.ScoreJeu;
 import com.TDB_GRP4.jpo.service.MiniJeuxService;
 import com.TDB_GRP4.jpo.service.QuizVraiFauxService;
 
@@ -53,7 +54,8 @@ public class MiniJeuxController {
     }
 
     @GetMapping("/api/jeu/scores")
-    public List<ScoreDTO> classement(@RequestParam(defaultValue = "10") int limite) {
-        return miniJeuxService.classementDuJour(limite);
+    public List<ScoreDTO> classement(@RequestParam(defaultValue = ScoreJeu.COULOIRS) String jeu,
+                                     @RequestParam(defaultValue = "10") int limite) {
+        return miniJeuxService.classementDuJour(jeu, limite);
     }
 }

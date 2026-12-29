@@ -1139,6 +1139,10 @@
   font-size: 14px;
 }
 
+.mobile-nav .mobile-nav__actions .button--outline:hover {
+  background: var(--color-purple);
+}
+
 .mobile-nav .mobile-nav__actions .button--primary:hover {
   background: #3a318f;
 }

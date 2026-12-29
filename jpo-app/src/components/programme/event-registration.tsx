@@ -9,6 +9,7 @@ import {
   readAuthSession,
   subscribeAuthSession,
 } from "@/lib/auth-session";
+import { API_URL } from "@/lib/api";
 
 type EventRegistrationProps = {
   event: EventDTO;
@@ -52,7 +53,7 @@ export function EventRegistration({ event: initialEvent, variant }: EventRegistr
     let response: Response;
     try {
       response = await fetch(
-        `http://localhost:8080/api/participant/evenements/${event.id}/inscription`,
+        `${API_URL}/participant/evenements/${event.id}/inscription`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${session.token}` },

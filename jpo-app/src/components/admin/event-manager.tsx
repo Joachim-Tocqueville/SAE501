@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { EventPresence } from "@/components/admin/event-presence";
 import { Icon } from "@/components/ui/icon";
 import {
   EVENT_TYPE_LABELS,
@@ -11,6 +12,7 @@ import {
   type EventType,
 } from "@/lib/admin-types";
 import { clearAuthSession, readAuthSession } from "@/lib/auth-session";
+import { API_URL } from "@/lib/api";
 
 type EventEditor = {
   key: number;
@@ -78,6 +80,7 @@ function sortEvents(events: EventDTO[]) {
 
 export function EventManager({ events, onEventsChange }: EventManagerProps) {
   const [editor, setEditor] = useState<EventEditor | null>(null);
+  const [presenceEvent, setPresenceEvent] = useState<EventDTO | null>(null);
   const [busyAction, setBusyAction] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -108,7 +111,7 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await fetch(`http://localhost:8080/api/admin/evenements/${id}`, {
+      const response = await fetch(`${API_URL}/admin/evenements/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const payload: unknown = await response.json().catch(() => null);
@@ -174,8 +177,8 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
     try {
       const editingEvent = editor.event;
       const url = editingEvent
-        ? `http://localhost:8080/api/admin/evenements/${editingEvent.id}`
-        : "http://localhost:8080/api/admin/evenements";
+        ? `${API_URL}/admin/evenements/${editingEvent.id}`
+        : `${API_URL}/admin/evenements`;
       const response = await fetch(url, {
         method: editingEvent ? "PUT" : "POST",
         headers: {
@@ -224,7 +227,7 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await fetch(`http://localhost:8080/api/admin/evenements/${event.id}`, {
+      const response = await fetch(`${API_URL}/admin/evenements/${event.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -355,6 +358,16 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
                     className="dash-icon-button"
                     type="button"
                     disabled={busyAction !== ""}
+                    onClick={() => setPresenceEvent(event)}
+                    aria-label={`QR code, présences et avis de ${event.titre}`}
+                    title="QR code, présences et avis"
+                  >
+                    <Icon name="qrcode" size={17} />
+                  </button>
+                  <button
+                    className="dash-icon-button"
+                    type="button"
+                    disabled={busyAction !== ""}
                     onClick={() => void loadEvent(event.id)}
                     aria-label={`Voir et modifier ${event.titre}`}
                     title="Détails / modifier"
@@ -390,6 +403,8 @@ export function EventManager({ events, onEventsChange }: EventManagerProps) {
           <p>{events.length === 0 ? "Aucun événement n’est encore créé." : "Aucun événement de ce type."}</p>
         </div>
       )}
+
+      {presenceEvent && <EventPresence event={presenceEvent} onClose={() => setPresenceEvent(null)} />}
 
       {editor && (
         <div

@@ -10,6 +10,7 @@ import com.TDB_GRP4.jpo.modele.ScoreJeu;
 
 public interface ScoreJeuRepository extends JpaRepository<ScoreJeu, Long> {
 
-    /** Meilleurs scores depuis une date (le plus ancien gagne en cas d'égalité). */
-    List<ScoreJeu> findByDateScoreGreaterThanEqualOrderByScoreDescDateScoreAsc(LocalDateTime depuis, Pageable page);
+    /** Meilleurs scores d'un jeu depuis une date (le plus ancien gagne en cas d'égalité). */
+    List<ScoreJeu> findByJeuAndDateScoreGreaterThanEqualOrderByScoreDescDateScoreAsc(String jeu, LocalDateTime depuis,
+                                                                                      Pageable page);
 }

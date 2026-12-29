@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 import { Icon } from "@/components/ui/icon";
 import { launchConfetti } from "@/lib/confetti";
 import { IutRunner, SUBJECTS, VIEW_H, VIEW_W, type GameSummary, type Input } from "./iut-runner-engine";
+import { API_URL } from "@/lib/api";
 
 /*
  * Jeu de plateforme « Les couloirs de l'IUT » : traverser le rez-de-chaussée,
@@ -14,7 +15,9 @@ import { IutRunner, SUBJECTS, VIEW_H, VIEW_W, type GameSummary, type Input } fro
 type Screen = "intro" | "playing" | "paused" | "over";
 type ScoreRow = { pseudo: string; score: number };
 
-const API = "http://localhost:8080/api/jeu/scores";
+const API = `${API_URL}/jeu/scores`;
+/** Identifiant du jeu côté back : chaque jeu a son propre classement */
+const GAME_ID = "couloirs";
 const KEYS_LEFT = new Set(["ArrowLeft", "q", "a"]);
 const KEYS_RIGHT = new Set(["ArrowRight", "d"]);
 const KEYS_JUMP = new Set(["ArrowUp", " ", "z", "w"]);
@@ -248,7 +251,7 @@ function EndScreen({ summary, onReplay }: { summary: GameSummary; onReplay: () =
   const [boardError, setBoardError] = useState(false);
 
   const loadBoard = useCallback(() => {
-    fetch(`${API}?limite=5`)
+    fetch(`${API}?limite=5&jeu=${GAME_ID}`)
       .then(async (response) => {
         const payload: unknown = response.ok ? await response.json() : null;
         if (Array.isArray(payload) && payload.every(isScoreRow)) setBoard(payload);
@@ -270,7 +273,7 @@ function EndScreen({ summary, onReplay }: { summary: GameSummary; onReplay: () =
       const response = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pseudo: name, score: summary.score }),
+        body: JSON.stringify({ pseudo: name, score: summary.score, jeu: GAME_ID }),
       });
       if (!response.ok) throw new Error();
       setSent("done");

@@ -1612,3 +1612,106 @@
     gap: 8px;
   }
 }
+
+/* ===== Panneau d'un atelier : QR code, présences et avis ===== */
+.event-presence {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px 28px;
+}
+
+.event-presence__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-presence__qr {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.event-presence__qr img {
+  width: min(300px, 100%);
+  height: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+}
+
+.event-presence__qr p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.event-presence__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.event-presence__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-presence__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.event-presence__list li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.event-presence__list div {
+  display: grid;
+}
+
+.event-presence__list div span,
+.event-presence__list--reviews span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.event-presence__list--reviews li {
+  display: grid;
+  justify-content: stretch;
+  gap: 2px;
+}
+
+.event-presence__list--reviews p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+
+.presence-tag {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: #f1f0ec;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.presence-tag--ok {
+  color: #1c6b61;
+  background: #dff5f1;
+}
+
+/* Commentaires du questionnaire : liste qui défile si elle est longue */
+.survey-comments {
+  max-height: 420px;
+  overflow-y: auto;
+}

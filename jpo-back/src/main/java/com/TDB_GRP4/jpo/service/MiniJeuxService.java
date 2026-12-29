@@ -13,7 +13,7 @@ import com.TDB_GRP4.jpo.dto.ScoreRequest;
 import com.TDB_GRP4.jpo.modele.ScoreJeu;
 import com.TDB_GRP4.jpo.repository.ScoreJeuRepository;
 
-/** Scores du jeu de plateforme « Les couloirs de l'IUT ». */
+/** Scores des mini-jeux : un classement par jeu. */
 @Service
 public class MiniJeuxService {
 
@@ -28,16 +28,18 @@ public class MiniJeuxService {
 
     @Transactional
     public ScoreDTO enregistrerScore(ScoreRequest requete) {
-        ScoreJeu score = scoreRepository.save(new ScoreJeu(requete.getPseudo(), requete.getScore(), LocalDateTime.now()));
+        ScoreJeu score = scoreRepository.save(new ScoreJeu(requete.getPseudo(), requete.getScore(),
+                LocalDateTime.now(), requete.getJeu()));
         return new ScoreDTO(score.getPseudo(), score.getScore());
     }
 
-    /** Classement de la journée (depuis minuit). */
+    /** Classement de la journée (depuis minuit) pour un jeu. */
     @Transactional(readOnly = true)
-    public List<ScoreDTO> classementDuJour(int limite) {
+    public List<ScoreDTO> classementDuJour(String jeu, int limite) {
         int taille = Math.clamp(limite, 1, LIMITE_MAX);
         return scoreRepository
-                .findByDateScoreGreaterThanEqualOrderByScoreDescDateScoreAsc(LocalDate.now().atStartOfDay(), PageRequest.of(0, taille))
+                .findByJeuAndDateScoreGreaterThanEqualOrderByScoreDescDateScoreAsc(jeu, LocalDate.now().atStartOfDay(),
+                        PageRequest.of(0, taille))
                 .stream()
                 .map(s -> new ScoreDTO(s.getPseudo(), s.getScore()))
                 .toList();

@@ -481,8 +481,7 @@
   justify-self: start;
 }
 
-.form-message,
-.demo-notice {
+.form-message {
   margin: 0;
   color: #267c71;
   font-size: 14px;
@@ -491,12 +490,6 @@
 
 .form-message--error {
   color: #b42318;
-}
-
-.demo-notice {
-  margin: 10px 3px 0;
-  color: var(--color-muted);
-  font-size: 12px;
 }
 
 .visit-status {
@@ -5798,4 +5791,61 @@
     grid-column: 1 / -1;
     justify-self: start;
   }
+}
+
+/* ===== Présence à un atelier (page ouverte par le QR code) ===== */
+.presence-page {
+  display: grid;
+  min-height: 55vh;
+  place-items: center;
+}
+
+.presence-card {
+  display: grid;
+  width: 100%;
+  max-width: 480px;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 40px #1e1a5c12;
+  text-align: center;
+}
+
+.presence-card h1 {
+  margin: 4px 0 0;
+  font-size: 24px;
+}
+
+.presence-card > p {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.presence-card__icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-purple);
+  background: #ecebf8;
+}
+
+.presence-review {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.presence-review__note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
 }

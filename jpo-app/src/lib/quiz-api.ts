@@ -1,11 +1,12 @@
 import { TRUE_FALSE_QUESTIONS, type TrueFalseQuestion } from "@/content/vrai-faux";
+import { API_URL } from "@/lib/api";
 
 /*
  * Questions du « Vrai ou faux » stockées côté serveur (modifiables depuis le dashboard).
  * Si le serveur ne répond pas, le site garde la liste écrite dans src/content/vrai-faux.ts.
  */
 
-export const QUIZ_API = "http://localhost:8080/api";
+export const QUIZ_API = API_URL;
 
 /** Une question telle que renvoyée par le back */
 export type QuizQuestionDTO = {

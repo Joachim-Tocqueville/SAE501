@@ -74,26 +74,30 @@ public class InscriptionService {
     @Transactional
     public String confirmer(String token) {
         if (token == null || token.isBlank()) {
-            return urlFront + "/connexion?confirme=0&erreur=invalide";
+            return pageConnexion("confirme=0&erreur=invalide");
         }
         Participant participant = participantRepository.findByTokenConfirmation(token).orElse(null);
         if (participant == null) {
-            return urlFront + "/connexion?confirme=0&erreur=invalide";
+            return pageConnexion("confirme=0&erreur=invalide");
         }
         if (participant.getTokenExpiration() == null || participant.getTokenExpiration().isBefore(LocalDateTime.now())) {
-            return urlFront + "/connexion?confirme=0&erreur=expire";
+            return pageConnexion("confirme=0&erreur=expire");
         }
         participant.setVerifier(true);
         participant.setTokenConfirmation(null);
         participant.setTokenExpiration(null);
         participantRepository.save(participant);
-        return urlFront + "/connexion?confirme=1";
+        return pageConnexion("confirme=1");
+    }
+
+    /** Adresse du formulaire de connexion du front (onglet "Connexion" de /inscription) avec le résultat. */
+    private String pageConnexion(String resultat) {
+        return urlFront + "/inscription?mode=connexion&" + resultat + "#connexion";
     }
 
     /**
      * Renvoie un nouveau lien si un participant non confirmé existe pour cet email.
-     * Ne fait rien sinon (le contrôleur répond toujours la même chose pour ne pas
-     * révéler quels emails ont un compte).
+     * Ne fait rien sinon
      */
     public void renvoyerConfirmation(String email) {
         // Pas de @Transactional : le nouveau code est enregistré avant l'envoi du mail

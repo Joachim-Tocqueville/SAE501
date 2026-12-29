@@ -9,6 +9,7 @@ import {
   type AuthRole,
 } from "@/lib/auth-session";
 import { isEventDTO, type EventDTO } from "@/lib/admin-types";
+import { API_URL } from "@/lib/api";
 
 type LoadedEvents = {
   role: AuthRole | "anonymous";
@@ -40,10 +41,10 @@ export function useEvents(): EventsResult {
     const controller = new AbortController();
     const endpoint =
       requestedRole === "ADMIN"
-        ? "http://localhost:8080/api/admin/evenements"
+        ? `${API_URL}/admin/evenements`
         : requestedRole === "PARTICIPANT"
-          ? "http://localhost:8080/api/participant/evenements"
-          : "http://localhost:8080/api/evenements";
+          ? `${API_URL}/participant/evenements`
+          : `${API_URL}/evenements`;
 
     async function loadEvents() {
       try {

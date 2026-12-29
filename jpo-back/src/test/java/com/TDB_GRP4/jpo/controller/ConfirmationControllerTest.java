@@ -39,7 +39,7 @@ import com.TDB_GRP4.jpo.repository.ParticipantRepository;
 @Transactional
 class ConfirmationControllerTest {
 
-    private static final String FRONT = "http://localhost:3000/connexion?confirme=";
+    private static final String FRONT = "http://localhost:3000/inscription?mode=connexion&confirme=";
     private static final String MESSAGE_RENVOI =
             "Si un compte non confirmé existe pour cet email, un nouveau lien a été envoyé.";
 
@@ -81,7 +81,7 @@ class ConfirmationControllerTest {
 
         confirmer(token)
                 .andExpect(status().isFound())
-                .andExpect(header().string("Location", FRONT + "1"));
+                .andExpect(header().string("Location", FRONT + "1#connexion"));
 
         assertTrue(lea().getVerifier());
         assertNull(lea().getTokenConfirmation());
@@ -93,7 +93,7 @@ class ConfirmationControllerTest {
         String token = inscrireLea();
         confirmer(token);
 
-        confirmer(token).andExpect(header().string("Location", FRONT + "0&erreur=invalide"));
+        confirmer(token).andExpect(header().string("Location", FRONT + "0&erreur=invalide#connexion"));
 
         assertTrue(lea().getVerifier());
     }
@@ -105,21 +105,21 @@ class ConfirmationControllerTest {
         p.setTokenExpiration(LocalDateTime.now().minusMinutes(1));
         participantRepository.saveAndFlush(p);
 
-        confirmer(token).andExpect(header().string("Location", FRONT + "0&erreur=expire"));
+        confirmer(token).andExpect(header().string("Location", FRONT + "0&erreur=expire#connexion"));
 
         assertFalse(lea().getVerifier());
     }
 
     @Test
     void confirmer_tokenInconnu_invalide() throws Exception {
-        confirmer("nimporte").andExpect(header().string("Location", FRONT + "0&erreur=invalide"));
+        confirmer("nimporte").andExpect(header().string("Location", FRONT + "0&erreur=invalide#connexion"));
     }
 
     @Test
     void confirmer_sansToken_invalide() throws Exception {
         mockMvc.perform(get("/api/auth/confirmer"))
                 .andExpect(status().isFound())
-                .andExpect(header().string("Location", FRONT + "0&erreur=invalide"));
+                .andExpect(header().string("Location", FRONT + "0&erreur=invalide#connexion"));
     }
 
     @Test
@@ -162,8 +162,8 @@ class ConfirmationControllerTest {
         String nouveau = lea().getTokenConfirmation();
 
         assertNotEquals(ancien, nouveau);
-        confirmer(ancien).andExpect(header().string("Location", FRONT + "0&erreur=invalide"));
-        confirmer(nouveau).andExpect(header().string("Location", FRONT + "1"));
+        confirmer(ancien).andExpect(header().string("Location", FRONT + "0&erreur=invalide#connexion"));
+        confirmer(nouveau).andExpect(header().string("Location", FRONT + "1#connexion"));
         verify(mailSender, times(2)).send(any(SimpleMailMessage.class));
     }
 

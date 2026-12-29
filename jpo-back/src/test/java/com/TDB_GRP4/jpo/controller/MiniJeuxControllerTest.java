@@ -267,4 +267,40 @@ class MiniJeuxControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
     }
+
+    @Test
+    void chaqueJeuASonPropreClassement() throws Exception {
+        envoyerScore("{\"pseudo\":\"Léa\",\"score\":4200,\"jeu\":\"couloirs\"}").andExpect(status().isCreated());
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":9000,\"jeu\":\"chasse-317\"}").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/jeu/scores").param("jeu", "couloirs"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].pseudo").value("Léa"));
+        mockMvc.perform(get("/api/jeu/scores").param("jeu", "chasse-317"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].pseudo").value("Tom"));
+    }
+
+    @Test
+    void sansJeuPreciseCEstCeluiDesCouloirs() throws Exception {
+        envoyerScore("{\"pseudo\":\"Léa\",\"score\":4200}").andExpect(status().isCreated());
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":9000,\"jeu\":\"chasse-317\"}").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/jeu/scores"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].pseudo").value("Léa"));
+    }
+
+    @Test
+    void leScoreMaximumDependDuJeu() throws Exception {
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":20000,\"jeu\":\"chasse-317\"}").andExpect(status().isCreated());
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":20000,\"jeu\":\"couloirs\"}").andExpect(status().isBadRequest());
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":50001,\"jeu\":\"chasse-317\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void unJeuInconnuEstRefuse() throws Exception {
+        envoyerScore("{\"pseudo\":\"Tom\",\"score\":100,\"jeu\":\"autre\"}").andExpect(status().isBadRequest());
+        assertEquals(0, scoreRepository.count());
+    }
 }

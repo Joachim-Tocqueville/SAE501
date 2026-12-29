@@ -81,3 +81,11 @@ export function clearAuthSession(expectedToken?: string) {
   sessionStorage.removeItem("jpo-auth");
   window.dispatchEvent(new Event(AUTH_SESSION_CHANGE_EVENT));
 }
+
+/**
+ * Page où revenir après la connexion (paramètre ?retour=…). Seule la page de présence est acceptée :
+ * sinon un lien piégé pourrait envoyer l'utilisateur vers un autre site juste après sa connexion.
+ */
+export function parseReturnPath(value: string | null): string | null {
+  return value && /^\/presence\/\d+\?code=[\w-]+$/.test(value) ? value : null;
+}

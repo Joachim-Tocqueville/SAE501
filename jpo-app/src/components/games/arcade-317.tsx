@@ -6,6 +6,7 @@ import { launchConfetti } from "@/lib/confetti";
 import { Chasse317, GAME_SECONDS, type GameEvent, type Input, type Level } from "./salle317/engine";
 import { Scene317 } from "./salle317/scene";
 import { Sfx } from "./salle317/sound";
+import { API_URL } from "@/lib/api";
 
 /*
  * Mini-jeu « La chasse aux bugs » : on court dans toute la salle 317 (maquette 3D)
@@ -16,7 +17,7 @@ type Screen = "loading" | "intro" | "playing" | "paused" | "over" | "error";
 type ScoreRow = { pseudo: string; score: number };
 type Summary = { score: number; caught: number; bestCombo: number };
 
-const API = "http://localhost:8080/api/jeu/scores";
+const API = `${API_URL}/jeu/scores`;
 const GAME_ID = "chasse-317";
 const LOCAL_KEY = "jpo-chasse317-scores";
 const STEP = 1 / 60;

@@ -143,9 +143,14 @@ export function SiteHeader() {
             Se déconnecter
           </button>
         ) : (
-          <Link className="button button--primary button--small" href="/inscription">
-            S’inscrire
-          </Link>
+          <>
+            <Link className="button button--outline button--small" href="/inscription?mode=connexion#connexion">
+              Se connecter
+            </Link>
+            <Link className="button button--primary button--small" href="/inscription">
+              S’inscrire
+            </Link>
+          </>
         )}
       </div>
 
@@ -191,9 +196,18 @@ export function SiteHeader() {
               Se déconnecter
             </button>
           ) : (
-            <Link className="button button--primary button--small" href="/inscription" onClick={closeMenu}>
-              S’inscrire
-            </Link>
+            <>
+              <Link
+                className="button button--outline button--small"
+                href="/inscription?mode=connexion#connexion"
+                onClick={closeMenu}
+              >
+                Se connecter
+              </Link>
+              <Link className="button button--primary button--small" href="/inscription" onClick={closeMenu}>
+                S’inscrire
+              </Link>
+            </>
           )}
         </span>
       </nav>

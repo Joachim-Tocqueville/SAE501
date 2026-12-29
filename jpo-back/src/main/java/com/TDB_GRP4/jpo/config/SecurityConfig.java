@@ -32,6 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
  * - /api/auth/** : public (login, inscription...)
  * - GET /api/evenements : public (consultation du programme)
  * - /api/quiz/** et /api/jeu/** : public (mini-jeux du site, sans compte)
+ * - POST /api/questionnaire : public (avis anonyme sur la JPO)
  * - /api/admin/** : réservé aux admins
  * - /api/participant/** : réservé aux participants
  * - tout le reste : il faut être connecté (token JWT valide)
@@ -55,6 +56,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/evenements").permitAll()
                 .requestMatchers("/api/quiz/**", "/api/jeu/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/questionnaire").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/participant/**").hasRole("PARTICIPANT")
                 .anyRequest().authenticated())
@@ -71,7 +73,7 @@ public class SecurityConfig {
 
     /**
      * Ignore le token sur les routes publiques (/api/auth/**, GET /api/evenements, /api/quiz/**,
-     * /api/jeu/**) : sinon un token expiré, encore stocké par le front, empêcherait de se reconnecter ou de jouer
+     * /api/jeu/**, /api/questionnaire) : sinon un token expiré, encore stocké par le front, empêcherait de se reconnecter ou de jouer
      * (401).
      */
     private BearerTokenResolver lecteurDeToken() {
@@ -79,7 +81,8 @@ public class SecurityConfig {
         return request -> {
             String chemin = request.getRequestURI().substring(request.getContextPath().length());
             boolean publique = chemin.equals("/api/evenements") || chemin.startsWith("/api/auth/")
-                    || chemin.startsWith("/api/quiz/") || chemin.startsWith("/api/jeu/");
+                    || chemin.startsWith("/api/quiz/") || chemin.startsWith("/api/jeu/")
+                    || chemin.equals("/api/questionnaire");
             return publique ? null : parDefaut.resolve(request);
         };
     }

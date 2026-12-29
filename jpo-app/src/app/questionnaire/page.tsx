@@ -1,5 +1,4 @@
 import { QuestionnaireForm } from "@/components/questionnaire/questionnaire-form";
-import { DemoNotice } from "@/components/ui/demo-notice";
 import { PageIntro } from "@/components/ui/page-intro";
 
 export default function QuestionnairePage() {
@@ -17,10 +16,7 @@ export default function QuestionnairePage() {
           <p>Vos retours nous aident à faire évoluer l’accueil, les visites et les ateliers proposés.</p>
           <div className="survey-time"><strong>2 min</strong><span>pour répondre</span></div>
         </div>
-        <div>
-          <QuestionnaireForm />
-          <DemoNotice />
-        </div>
+        <QuestionnaireForm />
       </section>
     </>
   );

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { RegistrationForm } from "@/components/registration/registration-form";
 import { PageIntro } from "@/components/ui/page-intro";
 
@@ -30,7 +31,10 @@ export default function RegistrationPage() {
           </div>
           <a className="registration-aside__link" href="/itineraire">Voir comment venir →</a>
         </aside>
-        <RegistrationForm />
+        {/* Suspense : le formulaire lit l'onglet à ouvrir dans l'URL (?mode=connexion) */}
+        <Suspense fallback={<div className="form-card" aria-busy="true" />}>
+          <RegistrationForm />
+        </Suspense>
       </section>
     </>
   );

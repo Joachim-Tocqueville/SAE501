@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   parseAuthSession,
+  parseReturnPath,
   readAuthSession,
   saveAuthSession,
   subscribeAuthSession,
 } from "@/lib/auth-session";
+import { API_URL } from "@/lib/api";
 
 const profiles = [
   { value: "lyceen", label: "Lycéen(ne)" },
@@ -29,6 +31,33 @@ const interests = [
 
 type AuthMode = "register" | "login";
 
+/** Change l'onglet dans l'URL sans recharger la page (useSearchParams suit automatiquement) */
+function showMode(mode: AuthMode) {
+  const params = new URLSearchParams();
+  if (mode === "login") params.set("mode", "connexion");
+  // On garde la page de retour (QR code de présence) quand on passe d'un onglet à l'autre
+  const returnPath = parseReturnPath(new URLSearchParams(window.location.search).get("retour"));
+  if (returnPath) params.set("retour", returnPath);
+  const query = params.toString();
+  window.history.replaceState(null, "", query ? `/inscription?${query}` : "/inscription");
+}
+
+/** Résultat du lien de confirmation reçu par mail : le back redirige ici avec ?confirme=1 ou ?confirme=0&erreur=… */
+function getConfirmation(params: { get(name: string): string | null }) {
+  const confirme = params.get("confirme");
+  if (confirme === "1") {
+    return { ok: true, message: "Votre adresse e-mail est confirmée. Vous pouvez vous connecter." };
+  }
+  if (confirme !== "0") return null;
+  return {
+    ok: false,
+    message:
+      params.get("erreur") === "expire"
+        ? "Ce lien de confirmation a expiré. Saisissez votre adresse e-mail pour en recevoir un nouveau."
+        : "Ce lien n’est pas valide ou a déjà été utilisé. Si votre compte est déjà confirmé, connectez-vous. Sinon, saisissez votre adresse e-mail pour recevoir un nouveau lien.",
+  };
+}
+
 function getApiErrorMessage(payload: unknown) {
   if (typeof payload !== "object" || payload === null || !("message" in payload)) {
     return null;
@@ -47,17 +76,31 @@ function getApiErrorMessage(payload: unknown) {
 
 export function RegistrationForm() {
   const router = useRouter();
-  const [mode, setMode] = useState<AuthMode>("register");
+  // L'onglet ouvert vient de l'URL : le bouton « Se connecter » du header mène à ?mode=connexion
+  const searchParams = useSearchParams();
+  const mode: AuthMode = searchParams.get("mode") === "connexion" ? "login" : "register";
+  const confirmation = mode === "login" ? getConfirmation(searchParams) : null;
+  const emailInput = useRef<HTMLInputElement>(null);
+  const [resendMessage, setResendMessage] = useState("");
+  const [previousMode, setPreviousMode] = useState(mode);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [profile, setProfile] = useState("");
   const [interest, setInterest] = useState("");
 
+  // Changement d'onglet : on efface les messages de l'onglet précédent
+  if (mode !== previousMode) {
+    setPreviousMode(mode);
+    setSubmitted(false);
+    setResendMessage("");
+    setErrorMessage("");
+  }
+
   useEffect(() => {
     return subscribeAuthSession(() => {
       if (!readAuthSession()) {
-        setMode("login");
+        showMode("login");
         setSubmitted(false);
         setErrorMessage("");
       }
@@ -70,15 +113,10 @@ export function RegistrationForm() {
   // et pas pour les parents / accompagnateurs
   const showInterest = profile !== "" && profile !== "parent";
 
-  function selectMode(nextMode: AuthMode) {
-    setMode(nextMode);
-    setSubmitted(false);
-    setErrorMessage("");
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(false);
+    setResendMessage("");
     setErrorMessage("");
     setIsSubmitting(true);
 
@@ -113,7 +151,7 @@ export function RegistrationForm() {
     let response: Response;
     try {
       response = await fetch(
-        `http://localhost:8080/api/auth/${isRegistering ? "inscription" : "login"}`,
+        `${API_URL}/auth/${isRegistering ? "inscription" : "login"}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -155,10 +193,43 @@ export function RegistrationForm() {
         return;
       }
 
-      router.replace(credentials.role === "ADMIN" ? "/dashboard" : "/");
+      router.replace(
+        credentials.role === "ADMIN" ? "/dashboard" : (parseReturnPath(searchParams.get("retour")) ?? "/"),
+      );
     }
 
     setIsSubmitting(false);
+  }
+
+  /** Demande un nouveau lien de confirmation pour l'adresse saisie dans le formulaire */
+  async function resendConfirmation() {
+    const input = emailInput.current;
+    if (!input || !input.reportValidity()) return;
+
+    setErrorMessage("");
+    setResendMessage("");
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`${API_URL}/auth/renvoyer-confirmation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: input.value }),
+      });
+      if (response.ok) {
+        setResendMessage(
+          "Si un compte non confirmé existe pour cette adresse, un nouveau lien vient d’être envoyé. Consultez votre boîte mail.",
+        );
+      } else {
+        const payload: unknown = await response.json().catch(() => null);
+        setErrorMessage(
+          getApiErrorMessage(payload) ?? `Le lien n’a pas pu être renvoyé (erreur ${response.status}).`,
+        );
+      }
+    } catch {
+      setErrorMessage("Impossible de joindre le serveur. Vérifiez qu’il est démarré.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -173,7 +244,7 @@ export function RegistrationForm() {
           type="button"
           aria-pressed={isRegistering}
           disabled={isSubmitting}
-          onClick={() => selectMode("register")}
+          onClick={() => showMode("register")}
         >
           Inscription
         </button>
@@ -181,7 +252,7 @@ export function RegistrationForm() {
           type="button"
           aria-pressed={!isRegistering}
           disabled={isSubmitting}
-          onClick={() => selectMode("login")}
+          onClick={() => showMode("login")}
         >
           Connexion
         </button>
@@ -195,6 +266,14 @@ export function RegistrationForm() {
             : "Saisissez l’adresse e-mail et le mot de passe de votre compte."}
         </p>
       </div>
+      {confirmation && (
+        <p
+          className={confirmation.ok ? "form-message" : "form-message form-message--error"}
+          role={confirmation.ok ? "status" : "alert"}
+        >
+          {confirmation.message}
+        </p>
+      )}
       <div className="form-grid">
         {isRegistering && (
           <>
@@ -210,7 +289,7 @@ export function RegistrationForm() {
         )}
         <label className="form-field">
           <span>Adresse e-mail</span>
-          <input name="email" type="email" autoComplete="email" required />
+          <input ref={emailInput} name="email" type="email" autoComplete="email" required />
         </label>
         <label className="form-field">
           <span>Mot de passe</span>
@@ -286,6 +365,21 @@ export function RegistrationForm() {
       >
         {isSubmitting ? "Envoi en cours…" : isRegistering ? "Créer mon compte" : "Se connecter"}
       </button>
+      {confirmation && !confirmation.ok && (
+        <button
+          className="button button--outline"
+          type="button"
+          disabled={isSubmitting}
+          onClick={() => void resendConfirmation()}
+        >
+          Renvoyer le mail de confirmation
+        </button>
+      )}
+      {resendMessage && (
+        <p className="form-message" role="status">
+          {resendMessage}
+        </p>
+      )}
       {submitted && (
         <p className="form-message" role="status">
           Compte créé. Consultez votre boîte mail pour confirmer votre adresse.

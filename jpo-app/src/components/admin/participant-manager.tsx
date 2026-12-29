@@ -7,6 +7,7 @@ import {
   type ParticipantAdminDTO,
 } from "@/lib/admin-types";
 import { clearAuthSession, readAuthSession } from "@/lib/auth-session";
+import { API_URL } from "@/lib/api";
 
 type ParticipantManagerProps = {
   participants: ParticipantAdminDTO[];
@@ -109,7 +110,7 @@ export function ParticipantManager({
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await fetch(`http://localhost:8080/api/admin/participants/${editingId}`, {
+      const response = await fetch(`${API_URL}/admin/participants/${editingId}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -168,11 +169,11 @@ export function ParticipantManager({
     try {
       const response =
         ids.length === 1
-          ? await fetch(`http://localhost:8080/api/admin/participants/${ids[0]}`, {
+          ? await fetch(`${API_URL}/admin/participants/${ids[0]}`, {
               method: "DELETE",
               headers: { Authorization: `Bearer ${token}` },
             })
-          : await fetch("http://localhost:8080/api/admin/participants/suppression", {
+          : await fetch(`${API_URL}/admin/participants/suppression`, {
               method: "POST",
               headers: {
                 Authorization: `Bearer ${token}`,
