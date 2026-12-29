@@ -21,11 +21,11 @@ const visitCards = [
   },
   {
     icon: "map",
-    title: "Mon itinéraire",
+    title: "Infos pratiques",
     description:
-      "Choisissez les activités qui vous intéressent et calculez votre parcours.",
-    link: "Créer mon itinéraire",
-    href: "#infos-pratiques",
+      "Accès, horaires et bonnes adresses autour de l’IUT, sur une carte.",
+    link: "Préparer ma venue",
+    href: "/itineraire",
     tone: "purple",
   },
 ] as const;

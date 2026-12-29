@@ -14,9 +14,64 @@ type IconName =
   | "arrowLeft"
   | "plus"
   | "chevron"
-  | "cube";
+  | "cube"
+  | "chart"
+  | "users"
+  | "check"
+  | "mail"
+  | "lock"
+  | "shield"
+  | "eye"
+  | "trash"
+  | "pen"
+  | "pause"
+  | "search"
+  | "close"
+  | "sidebar"
+  | "arrowUp";
 
 const paths: Record<IconName, ReactNode> = {
+  check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
+  pause: <path d="M9 6v12M15 6v12" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9.5 4v16" />
+    </>
+  ),
+  pen: <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />,
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -25,12 +80,26 @@ const paths: Record<IconName, ReactNode> = {
   ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   arrowLeft: <path d="M19 12H5m6-6-6 6 6 6" />,
+  arrowUp: <path d="M12 19V5m-6 6 6-6 6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   chevron: <path d="m9 6 6 6-6 6" />,
   cube: (
     <>
       <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
       <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 19V5M4 19h17" />
+      <path d="m7 15 4-4 3 2 6-7" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="10" cy="7" r="4" />
+      <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
   calendar: (

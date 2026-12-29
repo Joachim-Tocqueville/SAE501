@@ -31,7 +31,7 @@ src/
 
 Les pages restent dans `src/app` afin que Next.js crée automatiquement leurs URL. Les composants partagés vont dans `components/ui` ou `components/layout`. Un composant propre à une fonctionnalité est rangé dans le dossier correspondant.
 
-Les formulaires et aperçus interactifs sont actuellement des maquettes côté navigateur. Ils ne transmettent ni n’enregistrent de données.
+Le formulaire d’inscription transmet les données de compte à l’API Spring Boot sur `http://localhost:8080/api/auth/inscription`. Le questionnaire et les autres aperçus interactifs restent des maquettes côté navigateur.
 
 ## Vérifications
 

@@ -1,0 +1,396 @@
+
+/* ----- Mini-jeu « La chasse aux bugs » dans la salle 317 (page Le site de Meaux) ----- */
+.arcade317 {
+  max-width: 1180px;
+}
+
+.arcade317__stage {
+  aspect-ratio: 2 / 1;
+  background: #1e1a5c;
+}
+
+.arcade317__hud {
+  position: absolute;
+  inset: 12px 16px auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  pointer-events: none;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade317__player {
+  display: grid;
+  justify-self: start;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 0 10px;
+  padding: 6px 14px 7px;
+  border-left: 5px solid var(--player, #76d0c4);
+  border-radius: 12px;
+  background: #1e1a5cc7;
+  backdrop-filter: blur(4px);
+}
+
+.arcade317__player--right {
+  justify-self: end;
+}
+
+.arcade317__player--best {
+  border-left-color: #fbda26;
+}
+
+.arcade317__label {
+  grid-column: 1 / -1;
+  color: #b7b4e3;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.arcade317__player strong {
+  font-size: clamp(18px, 2.2vw, 26px);
+  letter-spacing: 0.04em;
+}
+
+.arcade317__lives {
+  color: var(--player, #76d0c4);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.arcade317__center {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: #1e1a5cc7;
+  backdrop-filter: blur(4px);
+}
+
+.arcade317__center strong {
+  font-size: clamp(14px, 1.6vw, 18px);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.arcade317__center span {
+  color: #76d0c4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.arcade317__banner {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 28px;
+  border: 3px solid #fbda26;
+  border-radius: 18px;
+  color: #fff;
+  background: #1e1a5ce6;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: arcade317-banner 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.arcade317__banner strong {
+  font-size: clamp(22px, 3.4vw, 38px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.arcade317__banner span {
+  color: #d9d7f3;
+  font-size: 14px;
+}
+
+@keyframes arcade317-banner {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+.arcade317__tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.arcade317__mute {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #1e1a5cb3;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.arcade317__progress {
+  width: min(320px, 80%);
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff22;
+}
+
+.arcade317__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #76d0c4;
+  transition: width 0.2s;
+}
+
+/* Écran d'accueil : la salle reste visible à droite */
+.runner__overlay.arcade317__intro {
+  justify-items: start;
+  gap: 10px;
+  padding: 22px 36px;
+  background: linear-gradient(90deg, #1e1a5cf2 0%, #1e1a5ce0 46%, #1e1a5c40 78%, #1e1a5c00 100%);
+  backdrop-filter: none;
+  text-align: left;
+}
+
+.arcade317__intro > p {
+  max-width: 50ch;
+  font-size: 15px;
+}
+
+.arcade317__intro h3 {
+  font-size: clamp(24px, 3vw, 38px);
+}
+
+.arcade317__intro .runner__keys {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.arcade317__cast {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 250px));
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.arcade317__cast li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #d9d7f3;
+}
+
+.arcade317__cast li > span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.arcade317__cast strong {
+  display: block;
+  color: #fff;
+}
+
+.arcade317__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.arcade317 .arcade317__duo {
+  color: #fff;
+  background: #4a44b0;
+}
+
+
+@media (max-width: 700px) {
+  .arcade317__stage {
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+
+  .arcade317__intro > p:not(.runner__keys):not(.arcade317__touchhint) {
+    display: none;
+  }
+
+  .arcade317__player--best {
+    display: none;
+  }
+
+  .arcade317__player,
+  .arcade317__center {
+    padding: 4px 10px;
+  }
+
+  .arcade317__banner {
+    padding: 10px 16px;
+  }
+
+  .runner__overlay.arcade317__intro {
+    justify-items: center;
+    padding: 20px;
+    background: #1e1a5cd9;
+    text-align: center;
+  }
+
+  .arcade317__two {
+    display: none;
+  }
+
+  .arcade317__hud {
+    inset: 8px 8px auto;
+  }
+}
+
+/* Plein écran (stand JPO) */
+.arcade317:fullscreen {
+  display: grid;
+  max-width: none;
+  place-content: center;
+  background: #120f3a;
+}
+
+.arcade317:fullscreen .arcade317__stage {
+  width: min(100vw, 200vh);
+  border: 0;
+  border-radius: 0;
+}
+
+.arcade317__rotate {
+  display: none;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .arcade317__rotate {
+    display: block;
+    margin: 0;
+    color: #b7b4e3;
+    font-size: 13px;
+  }
+}
+
+/* Chasse aux bugs : chrono, règles, joystick */
+.arcade317__stage {
+  cursor: grab;
+}
+
+.arcade317__timer strong {
+  font-size: clamp(24px, 3.4vw, 40px);
+  line-height: 1;
+}
+
+.arcade317__timer span {
+  color: #b7b4e3;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.arcade317__hud--hurry .arcade317__timer {
+  background: #d8312ae6;
+  animation: arcade317-hurry 1s infinite;
+}
+
+.arcade317__hud--hurry .arcade317__timer span {
+  color: #fff;
+}
+
+@keyframes arcade317-hurry {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.arcade317__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.arcade317__rules li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff1f;
+}
+
+.arcade317 .arcade317__stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(440px, 100%);
+}
+
+.arcade317__touchhint {
+  display: none;
+}
+
+.arcade317__stick {
+  position: absolute;
+  display: none;
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  border: 2px solid #ffffff88;
+  border-radius: 50%;
+  background: #1e1a5c55;
+  pointer-events: none;
+}
+
+.arcade317__stick span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: #76d0c4;
+  transform: translate(var(--dx, 0), var(--dy, 0));
+}
+
+@media (hover: none), (pointer: coarse) {
+  .arcade317__intro .arcade317__touchhint {
+    display: block;
+    margin: 0;
+    color: #b7b4e3;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 700px) {
+  .arcade317__rules {
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  .arcade317__intro .arcade317__touchhint {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade317__hud--hurry .arcade317__timer {
+    animation: none;
+  }
+}

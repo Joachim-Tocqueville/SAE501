@@ -117,16 +117,62 @@
 .hero {
   position: relative;
   display: grid;
-  min-height: 460px;
-  grid-template-columns: 1.08fr 0.92fr;
+  min-height: 560px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 7%;
   padding: 65px max(6%, calc((100% - var(--content-width)) / 2));
   overflow: hidden;
   color: #fff;
+  /* Couleur de secours tant que la vidéo n'est pas chargée */
+  background: #1e1a5c;
+}
+
+/* ===== Accueil : vidéo en fond du haut de page ===== */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+/* La vidéo 16:9 couvre tout le bloc (comme object-fit: cover), légèrement agrandie
+   pour cacher le titre et le logo YouTube sur les bords */
+.hero-bg__video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  border: 0;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Dégradé de gauche (texte lisible) vers la droite (vidéo visible) */
+.hero-bg__shade {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse at 86% 96%, #39308d 0, transparent 38%),
-    linear-gradient(112deg, #1e1a5c 0%, #2d267a 58%, #2f2a85 100%);
+    linear-gradient(90deg, #1e1a5c 0%, #1e1a5cf2 28%, #1e1a5cb3 50%, #1e1a5c40 78%, #1e1a5c1a 100%),
+    linear-gradient(0deg, #1e1a5c99 0%, transparent 30%);
+}
+
+@media (max-width: 700px) {
+  /* Sur mobile, le texte prend toute la largeur : on assombrit davantage */
+  .hero-bg__shade {
+    background: linear-gradient(180deg, #1e1a5cd9 0%, #1e1a5cf2 100%);
+  }
+}
+
+/* Mouvement réduit : pas de vidéo, simple fond dégradé */
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg__video {
+    display: none;
+  }
+
+  .hero {
+    background: linear-gradient(112deg, #1e1a5c 0%, #2d267a 58%, #2f2a85 100%);
+  }
 }
 
 .hero-content {
@@ -144,7 +190,7 @@
   border-radius: 999px;
   color: #1e1a5c;
   background: #fbda26;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -224,21 +270,6 @@
 }
 
 /* Carte du hero avec la vidéo : format 16/9 pour éviter les bandes noires */
-.hero-visual.hero-visual--video {
-  min-height: 0;
-  background: #1e1a5c;
-  aspect-ratio: 16 / 9;
-}
-
-.hero-video {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
 .visual-orbit {
   position: absolute;
   width: 290px;
@@ -457,6 +488,28 @@
   gap: 4px;
   margin: 8px 0 0;
   color: var(--color-muted);
+}
+
+.activity-card .event-registration__seats {
+  font-size: 12px;
+}
+
+.activity-card .event-registration__button {
+  margin-top: 10px;
+}
+
+.event-registration__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
+.activity-card .event-registration__status {
+  display: inline-block;
+  margin-top: 10px;
+  color: #267c71;
+  font-size: 13px;
+  font-weight: 700;
   font-size: 14px;
 }
 
@@ -600,9 +653,11 @@
   font-weight: 500;
 }
 
+/* Liens du footer : turquoise au survol (même turquoise clair que les chiffres du bandeau) */
 .footer-links a:hover,
+.footer-links a:focus-visible,
 .footer-bottom a:hover {
-  color: #fff;
+  color: #4fd1c5;
 }
 
 .footer-bottom {
@@ -694,7 +749,7 @@
     box-shadow: 0 12px 30px #1e1b3020;
   }
 
-  .mobile-nav:target {
+  .mobile-nav.is-open {
     display: flex;
   }
 
@@ -979,6 +1034,185 @@
 
 /* Badge de date jaune (maquette) : pastille foncée pour rester visible */
 .event-pill .event-dot {
+  flex: 0 0 auto;
   background: #1e1a5c;
   animation: none;
+}
+
+.event-pill {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* Petits écrans : texte abrégé pour que le badge tienne sur une ligne */
+@media (max-width: 480px) {
+  .event-pill__long {
+    display: none;
+  }
+}
+
+/* En-tête sur écran moyen (6 liens + 2 boutons) : on cache le nom complet à côté du logo
+   et on resserre les liens pour que tout tienne sur une ligne */
+@media (max-width: 1200px) and (min-width: 961px) {
+  .brand-name {
+    display: none;
+  }
+
+  .site-header {
+    gap: 16px;
+    padding-right: 20px;
+  }
+
+  .main-nav {
+    gap: 16px;
+  }
+
+  .header-actions .button--small {
+    padding: 0 12px;
+  }
+}
+
+/* Tablette (jusqu'à 960 px) : le menu passe en mode « hamburger », comme sur mobile */
+@media (max-width: 960px) {
+  .site-header {
+    min-height: 64px;
+    padding: 10px 6%;
+  }
+
+  .brand-name,
+  .main-nav,
+  .header-actions {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    color: var(--color-purple);
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: 100%;
+    right: 6%;
+    display: none;
+    min-width: 220px;
+    flex-direction: column;
+    padding: 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px #1e1b3020;
+  }
+
+  .mobile-nav.is-open {
+    display: flex;
+  }
+
+  .mobile-nav a {
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+
+  .mobile-nav a:hover {
+    background: var(--color-paper);
+  }
+}
+
+/* Boutons « Mon itinéraire » et « S'inscrire » en bas du menu mobile */
+.mobile-nav__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.mobile-nav .mobile-nav__actions .button {
+  justify-content: center;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.mobile-nav .mobile-nav__actions .button--primary:hover {
+  background: #3a318f;
+}
+
+/* ===== Menu mobile : bouton ouvrir / fermer ===== */
+.mobile-menu {
+  padding: 0;
+  font: inherit;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mobile-menu:hover,
+.mobile-menu.is-open {
+  color: #fff;
+  background: var(--color-purple);
+}
+
+/* L'icône « + » tournée de 45° devient une croix */
+.mobile-menu.is-open svg {
+  transform: rotate(45deg);
+}
+
+.mobile-nav.is-open {
+  animation: menu-in 0.2s ease;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page en cours dans le menu mobile */
+.mobile-nav a[aria-current="page"] {
+  color: var(--color-purple);
+  background: #eae9f5;
+  font-weight: 700;
+}
+
+/* ===== Accueil sur mobile : badge de date et chiffres clés ===== */
+@media (max-width: 700px) {
+  .event-pill {
+    max-width: 100%;
+    padding: 6px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .hero-stats strong {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .hero-stats div > span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 360px) {
+  .event-pill {
+    font-size: 10px;
+  }
 }

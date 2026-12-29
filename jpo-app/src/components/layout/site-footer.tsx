@@ -5,8 +5,9 @@ const footerLinks = [
   {
     title: "Accès rapide",
     links: [
-      ["Programme", "/programme"],
+      ["La JPO", "/programme"],
       ["Visite 360°", "/visite-360"],
+      ["Le site de Meaux", "/campus"],
       ["S’inscrire", "/inscription"],
       ["Donner mon avis", "/questionnaire"],
     ],
