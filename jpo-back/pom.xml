@@ -67,6 +67,12 @@
 			<artifactId>mariadb-java-client</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- Dialecte TiDB (base compatible MySQL utilisée à l'hébergement), inactif en local -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-community-dialects</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 		<!-- Génération des QR codes de présence aux ateliers -->
 		<dependency>
 			<groupId>com.google.zxing</groupId>

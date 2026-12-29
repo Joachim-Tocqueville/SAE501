@@ -92,7 +92,12 @@ Hébergement, définir ces variables d’environnement :
 | `JPO_JWT_SECRET` | back | secret d’au moins 32 caractères, obligatoire |
 | `JPO_ADMIN_EMAIL`, `JPO_ADMIN_PASSWORD` | back | compte admin créé au premier démarrage |
 | `JPO_MAIL_HOST`, `JPO_MAIL_PORT`, `JPO_MAIL_USERNAME`, `JPO_MAIL_PASSWORD` | back | serveur d’envoi des mails |
+| `JPO_MAIL_SECURISE` | back | `true` : connexion chiffrée au serveur d’envoi |
+| `JPO_MAIL_FROM` | back | adresse d’expéditeur, validée chez le service d’envoi |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | back | base de données |
+| `SPRING_JPA_DATABASE_PLATFORM` | back, **seulement avec TiDB** | `org.hibernate.community.dialect.TiDBDialect` |
+
+Le back se lance avec `jpo-back/Dockerfile`, qui règle aussi l’heure de Paris. Avec TiDB, ne pas oublier `SPRING_JPA_DATABASE_PLATFORM` : sans elle, les doublons (même e-mail, même atelier) ne sont plus bloqués par la base.
 
 Les adresses s’écrivent sans `/` à la fin. Les QR codes contiennent l’adresse du site : les imprimer après avoir réglé `JPO_URL_FRONT`.
 
