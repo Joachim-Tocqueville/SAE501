@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -358,6 +359,12 @@ export function RegistrationForm() {
           </>
         )}
       </div>
+      {isRegistering && (
+        <p className="form-privacy">
+          Ces informations servent seulement à organiser la JPO. Vous pouvez demander à les voir, les corriger ou les
+          supprimer : <Link href="/informations/confidentialite">vos données et vos droits</Link>.
+        </p>
+      )}
       <button
         className="button button--primary"
         type="submit"

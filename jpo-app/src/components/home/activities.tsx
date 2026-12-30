@@ -55,6 +55,7 @@ export function Activities() {
                     {EVENT_TYPE_LABELS[event.type]}
                   </span>
                   <h3>{event.titre}</h3>
+                  {event.description && <p className="activity-card__text">{event.description}</p>}
                   {event.lieu && (
                     <p>
                       <Icon name="pin" size={12} />

@@ -1,28 +1,14 @@
+import { ActivityCount } from "@/components/home/activity-count";
+import { HeroVideo } from "@/components/home/hero-video";
 import { CountUp } from "@/components/ui/count-up";
 import { Icon } from "@/components/ui/icon";
-
-/*
- * Vidéo provisoire (JPO 2025, campus de Meaux), en attendant le contenu définitif.
- * Lecture auto = obligatoirement muette ; « loop » demande de répéter l'id dans « playlist ».
- */
-const VIDEO_ID = "OU2niH-FJI4";
-const VIDEO_SRC =
-  `https://www.youtube-nocookie.com/embed/${VIDEO_ID}` +
-  `?autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}&controls=0&playsinline=1&disablekb=1&rel=0&iv_load_policy=3`;
 
 export function HomeHero() {
   return (
     <section className="hero" id="accueil">
-      {/* Vidéo en fond (muette, en boucle, non cliquable) + dégradé pour lire le texte */}
+      {/* Photo de l’IUT, puis vidéo muette par-dessus quand elle joue, et dégradé pour lire le texte */}
       <div className="hero-bg" aria-hidden="true">
-        <iframe
-          className="hero-bg__video"
-          src={VIDEO_SRC}
-          title="Vidéo de fond : l’IUT de Meaux"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          tabIndex={-1}
-        />
+        <HeroVideo />
         <div className="hero-bg__shade" />
       </div>
 
@@ -57,13 +43,10 @@ export function HomeHero() {
             <span>Bac+3 · BUT</span>
           </div>
           <div>
-            <strong><CountUp value={12} /></strong>
+            <strong><CountUp value={10} /></strong>
             <span>salles à visiter</span>
           </div>
-          <div>
-            <strong><CountUp value={14} /></strong>
-            <span>activités aujourd’hui</span>
-          </div>
+          <ActivityCount />
         </div>
       </div>
     </section>

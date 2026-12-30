@@ -29,7 +29,9 @@ export default function RegistrationPage() {
               </div>
             ))}
           </div>
-          <a className="registration-aside__link" href="/itineraire">Voir comment venir →</a>
+          <a className="registration-aside__link" href="https://www.google.com/maps/search/?api=1&query=IUT+de+Meaux+17+rue+Jablinot+77100+Meaux" target="_blank" rel="noopener noreferrer">
+            Voir comment venir sur Google Maps →
+          </a>
         </aside>
         {/* Suspense : le formulaire lit l'onglet à ouvrir dans l'URL (?mode=connexion) */}
         <Suspense fallback={<div className="form-card" aria-busy="true" />}>

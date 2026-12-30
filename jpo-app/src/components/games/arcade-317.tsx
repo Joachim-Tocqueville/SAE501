@@ -457,10 +457,10 @@ export function Arcade317Game() {
 
         <div className="arcade317__tools">
           <button className="arcade317__mute" type="button" onClick={toggleMute} aria-label={muted ? "Remettre le son" : "Couper le son"} aria-pressed={muted}>
-            {muted ? "🔇" : "🔊"}
+            <Icon name={muted ? "soundOff" : "soundOn"} size={18} />
           </button>
           <button className="arcade317__mute" type="button" onClick={toggleFullscreen} aria-label="Plein écran">
-            ⛶
+            <Icon name="expand" size={18} />
           </button>
         </div>
 
@@ -489,17 +489,9 @@ export function Arcade317Game() {
               Des bugs se promènent dans notre salle ! Courez partout, grimpez sur les tables et attrapez-en un maximum en{" "}
               <strong>{GAME_SECONDS} secondes</strong>. Il suffit de leur foncer dessus.
             </p>
-            <ul className="arcade317__rules">
-              <li>
-                <span aria-hidden="true">🐞</span> 100 points
-              </li>
-              <li>
-                <span aria-hidden="true">🌟</span> bug doré : 500 points
-              </li>
-              <li>
-                <span aria-hidden="true">⚡</span> enchaînez pour multiplier
-              </li>
-            </ul>
+            <p>
+              Un bug vaut 100 points, un bug doré 500. Attrapez-en plusieurs à la suite pour multiplier vos points.
+            </p>
             <button className="tf-start" type="button" onClick={start}>
               Jouer
               <Icon name="play" size={18} />
@@ -533,8 +525,8 @@ export function Arcade317Game() {
 }
 
 function verdict(caught: number) {
-  if (caught >= 25) return "Débogueur de légende 🏆";
-  if (caught >= 15) return "La 317 vous dit merci 🎮";
+  if (caught >= 25) return "Débogueur de légende";
+  if (caught >= 15) return "La 317 vous dit merci";
   if (caught >= 6) return "Bien joué !";
   return "Les bugs courent vite…";
 }
@@ -598,7 +590,7 @@ function EndScreen({
       </div>
 
       {sent === "done" ? (
-        <p className="runner__saved">Score enregistré ✔</p>
+        <p className="runner__saved">Score enregistré</p>
       ) : (
         <form className="runner__form" onSubmit={submit}>
           <label className="sr-only" htmlFor="arcade317-pseudo">

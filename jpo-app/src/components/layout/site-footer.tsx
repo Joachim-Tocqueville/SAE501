@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClueNotebook } from "@/components/ui/clue-notebook";
 
 // Contenu du footer repris de la maquette Figma (D01 · Accueil)
 const footerLinks = [
@@ -51,6 +52,7 @@ export function SiteFooter() {
         <span className="footer-credits">
           Réalisé par Maxime Monenrat, Rayane Adjaoud, Maïlys Borel et Joachim Toqueville
         </span>
+        <ClueNotebook />
       </div>
     </footer>
   );

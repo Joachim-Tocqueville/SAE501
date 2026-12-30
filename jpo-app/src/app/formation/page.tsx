@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { FormationCharts } from "@/components/formation/formation-charts";
+import { FormationSummary } from "@/components/formation/formation-summary";
 import { FixTheSite } from "@/components/games/fix-the-site";
 import { SkillCards, type Skill } from "@/components/formation/skill-cards";
 import { CountUp } from "@/components/ui/count-up";
 import { Mascot } from "@/components/ui/mascot";
 import { YearCarousel } from "@/components/formation/year-carousel";
+import { HiddenClue } from "@/components/ui/hidden-clue";
 import { Icon } from "@/components/ui/icon";
 import { PageIntro } from "@/components/ui/page-intro";
 
@@ -17,14 +18,17 @@ const skills: Skill[] = [
     image: "/images/developper-code.jpg",
     projects: [
       {
-        title: "Le site de la JPO",
-        tag: "SAÉ 501",
-        text: "Application web en Next.js : programme de la journée, inscription, itinéraire et visite 360°. Vous êtes dessus !",
+        title: "Le circuit des 24 Heures du Mans",
+        tag: "SAÉ 401",
+        text: "Un globe satellite interactif : on clique sur Le Mans pour plonger au cœur du circuit en 3D.",
+        image: "/images/projet-24h-du-mans.jpg",
+        links: [{ label: "Visiter le site", href: "https://sae401-circuit-24h-du-mans.vercel.app/", external: true }],
       },
       {
-        title: "L’API des inscriptions",
-        tag: "SAÉ 501",
-        text: "Back-end en Java Spring Boot relié à une base de données MariaDB, pour enregistrer les inscriptions et les réponses au questionnaire.",
+        title: "DataSense",
+        text: "Application de visualisation de données : une carte de France interactive et des graphiques (population, chômage, logement) pour comparer les territoires, par département ou par région.",
+        image: "/images/projet-datasense.jpg",
+        links: [{ label: "Visiter le site", href: "https://dataviz-datasense.alwaysdata.net/", external: true }],
       },
     ],
   },
@@ -32,7 +36,7 @@ const skills: Skill[] = [
     number: "02",
     title: "Dispositifs interactifs",
     description: "Concevoir des expériences 3D, immersives et interactives : maquettes 3D, réalité virtuelle, sites animés.",
-    image: "/images/salle-311-3d.jpg",
+    image: "/images/salle-317-3d.jpg",
     projects: [
       {
         title: "Le circuit des 24 Heures du Mans",
@@ -154,6 +158,40 @@ const competences = [
   { name: "Entreprendre", text: "dans le secteur du numérique." },
 ];
 
+/*
+ * Ce qui change avec le nouveau programme national (PN LP-BUT MMI 2027), parcours DWeb-DI uniquement.
+ * Le reste de la page décrit le programme actuel.
+ * Le PN rend le stage de 1re année facultatif, mais il reste obligatoire à Meaux : il n'est donc pas un changement.
+ */
+const programmeChanges: { before?: string; after: string; title: string; text: string; tags?: string[] }[] = [
+  {
+    before: "5",
+    after: "4",
+    title: "4 compétences au lieu de 5",
+    text: "En 3e année, on approfondit Concevoir et Développer.",
+    tags: ["Concevoir", "Communiquer", "Créer", "Développer"],
+  },
+  {
+    after: "+2",
+    title: "Deux nouvelles matières",
+    text: "Elles commencent dès la 1re année.",
+    tags: ["Intelligence artificielle", "Numérique responsable"],
+  },
+  {
+    before: "BUT",
+    after: "LP-BUT",
+    title: "Un nouveau nom de diplôme",
+    text: "Il s’appellera « Licence professionnelle – BUT ». C’est toujours un bac+3, en 3 ans.",
+  },
+];
+
+const programmeUnchanged = [
+  "Le parcours Développement web et dispositifs interactifs",
+  "Le stage de 4 semaines en 1re année, obligatoire à Meaux",
+  "2 000 h de cours et 600 h de projets",
+  "22 à 26 semaines de stage en 3 ans",
+];
+
 // Candidater : procédure nationale Parcoursup, admission sur dossier (brochure de l'IUT)
 const admissionSteps = [
   { title: "Je formule mon vœu", text: "Le BUT MMI se demande uniquement sur Parcoursup, la plateforme nationale, pendant l’année de terminale." },
@@ -239,11 +277,11 @@ export default function FormationPage() {
       <section className="container page-section">
         <header className="section-heading">
           <div>
-            <span className="eyebrow">En chiffres</span>
+            <span className="eyebrow">En bref</span>
             <h2>La formation en un coup d’œil</h2>
           </div>
         </header>
-        <FormationCharts />
+        <FormationSummary />
       </section>
       <section className="container page-section">
         <header className="section-heading section-heading--mascot">
@@ -263,6 +301,49 @@ export default function FormationPage() {
             </li>
           ))}
         </ol>
+      </section>
+      <section className="container page-section" id="programme-2027">
+        <header className="section-heading">
+          <div>
+            <span className="eyebrow">Rentrée 2027</span>
+            <h2>Ce qui change avec le nouveau programme</h2>
+          </div>
+        </header>
+        <ul className="change-grid">
+          {programmeChanges.map((change) => (
+            <li className="change-card" key={change.title}>
+              <p className="change-card__switch" aria-hidden="true">
+                {change.before && (
+                  <>
+                    <span>{change.before}</span>
+                    <Icon name="arrow" size={26} />
+                  </>
+                )}
+                <strong>{change.after}</strong>
+              </p>
+              <h3>{change.title}</h3>
+              <p className="change-card__text">{change.text}</p>
+              {change.tags && (
+                <ul className="change-card__tags">
+                  {change.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="change-same">
+          <h3>Ce qui ne change pas</h3>
+          <ul>
+            {programmeUnchanged.map((item) => (
+              <li key={item}>
+                <Icon name="check" size={18} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
       <section className="container page-section">
         <header className="section-heading">
@@ -321,7 +402,7 @@ export default function FormationPage() {
             <h2>Répare le site</h2>
             <p className="section-heading__lead">
               Développer, c’est le cœur du parcours à Meaux. L’affiche de la JPO a 3 bugs : modifiez le CSS, l’aperçu
-              se met à jour en direct et chaque bug corrigé est coché.
+              se met à jour en direct et chaque bug corrigé est coché. <HiddenClue id="formation" />
             </p>
           </div>
         </header>

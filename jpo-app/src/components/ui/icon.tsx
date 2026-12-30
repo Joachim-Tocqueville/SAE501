@@ -29,9 +29,13 @@ type IconName =
   | "close"
   | "sidebar"
   | "arrowUp"
-  | "qrcode";
+  | "qrcode"
+  | "soundOn"
+  | "soundOff";
 
 const paths: Record<IconName, ReactNode> = {
+  soundOn: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />,
+  soundOff: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM16 9.5l5 5M21 9.5l-5 5" />,
   check: <path d="m5 12.5 4.5 4.5L19 7" />,
   qrcode: (
     <>

@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/icon";
 const visitCards = [
   {
     icon: "calendar",
+    image: "/images/jpo-2026/jpo-studio.jpg",
     title: "Programme de la journée",
     description:
       "Présentations, ateliers, échanges : suivez ce qui se passe en direct, salle par salle.",
@@ -12,6 +13,7 @@ const visitCards = [
   },
   {
     icon: "globe",
+    image: "/images/salle-317-3d-recadree.jpg",
     title: "Visite virtuelle 360°",
     description:
       "Parcourez les salles, le studio et le labo VR, même si vous ne pouvez pas venir sur place.",
@@ -21,10 +23,11 @@ const visitCards = [
   },
   {
     icon: "map",
+    image: "/images/campus.jpg",
     title: "Infos pratiques",
     description:
-      "Accès, horaires et bonnes adresses autour de l’IUT, sur une carte.",
-    link: "Préparer ma venue",
+      "Où manger, faire une pause ou se promener autour de l’IUT, sur une carte.",
+    link: "Voir les adresses",
     href: "/itineraire",
     tone: "purple",
   },
@@ -42,15 +45,20 @@ export function VisitOptions() {
       <div className="visit-grid">
         {visitCards.map((card) => (
           <article className="card visit-card" key={card.title}>
-            <span className={`icon-badge icon-badge--${card.tone}`}>
-              <Icon name={card.icon} size={17} />
-            </span>
-            <h3>{card.title}</h3>
-            <p>{card.description}</p>
-            <a className="text-link" href={card.href}>
-              {card.link}
-              <Icon name="arrow" size={13} />
-            </a>
+            <div className="visit-card__media">
+              <img src={card.image} alt="" loading="lazy" />
+            </div>
+            <div className="visit-card__body">
+              <span className={`icon-badge icon-badge--${card.tone}`}>
+                <Icon name={card.icon} size={20} />
+              </span>
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+              <a className="text-link" href={card.href}>
+                {card.link}
+                <Icon name="arrow" size={13} />
+              </a>
+            </div>
           </article>
         ))}
       </div>

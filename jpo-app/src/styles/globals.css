@@ -4,6 +4,8 @@
   --color-purple: #2f2a85;
   --color-purple-dark: #1e1a5c;
   --color-mint: #00a19a;
+  /* Turquoise foncé : à utiliser avec du texte (contraste WCAG AA, 4,5:1) */
+  --color-mint-dark: #007f79;
   --color-paper: #f7f6f2;
   --color-line: #e9e7e0;
   --content-width: 1320px;
@@ -106,7 +108,7 @@ a {
 
 .button--mint {
   color: #fff;
-  background: #00a19a;
+  background: var(--color-mint-dark);
 }
 
 .button--mint:hover {
@@ -137,6 +139,7 @@ a {
   margin-bottom: 23px;
 }
 
+.section-heading h1,
 .section-heading h2 {
   margin: 0;
   font-size: clamp(24px, 2.2vw, 28px);
@@ -201,6 +204,7 @@ a {
     margin-bottom: 17px;
   }
 
+  .section-heading h1,
   .section-heading h2 {
     font-size: 24px;
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HiddenClue } from "@/components/ui/hidden-clue";
 import { VirtualVisit } from "@/components/virtual-visit/virtual-visit";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function VirtualVisitPage() {
     <section className="container tour-page">
       <h1 className="visually-hidden">Visite virtuelle du département MMI</h1>
       <VirtualVisit />
+      <HiddenClue id="visite" />
     </section>
   );
 }

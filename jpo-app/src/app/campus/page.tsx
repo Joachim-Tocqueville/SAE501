@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CampusGallery, type GalleryItem } from "@/components/campus/campus-gallery";
 import { CampusTimeline } from "@/components/campus/campus-timeline";
 import { IutRunnerGame } from "@/components/games/iut-runner";
+import { HiddenClue } from "@/components/ui/hidden-clue";
 import { LazyVideo } from "@/components/ui/lazy-video";
 import { Mascot } from "@/components/ui/mascot";
 import { PageIntro } from "@/components/ui/page-intro";
@@ -102,7 +103,9 @@ export default function CampusPage() {
             <ul className="building-story__facts">
               <li>
                 <strong>1992</strong>
-                <span>année d’ouverture</span>
+                <span>
+                  année d’ouverture <HiddenClue id="campus" />
+                </span>
               </li>
               <li>
                 <strong>3</strong>

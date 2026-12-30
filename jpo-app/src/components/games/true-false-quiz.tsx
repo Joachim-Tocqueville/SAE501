@@ -35,10 +35,10 @@ function drawQuestions(source: TrueFalseQuestion[]) {
 
 function verdict(score: number, total: number) {
   const rate = score / total;
-  if (rate === 1) return { emoji: "🏆", title: "Sans faute !", text: "Vous connaissez le BUT MMI sur le bout des doigts. On vous attend à la rentrée ?" };
-  if (rate >= 0.75) return { emoji: "🚀", title: "Très bien joué !", text: "Vous avez déjà une bonne idée de la formation. Venez poser vos dernières questions aux étudiants." };
-  if (rate >= 0.5) return { emoji: "👌", title: "Pas mal du tout", text: "Quelques idées reçues à corriger : les étudiants et les profs sont là pour ça pendant la JPO." };
-  return { emoji: "🧭", title: "Plein de choses à découvrir", text: "C’est justement le but de la journée portes ouvertes : venez rencontrer l’équipe !" };
+  if (rate === 1) return { title: "Sans faute !", text: "Vous connaissez le BUT MMI sur le bout des doigts. On vous attend à la rentrée ?" };
+  if (rate >= 0.75) return { title: "Très bien joué !", text: "Vous avez déjà une bonne idée de la formation. Venez poser vos dernières questions aux étudiants." };
+  if (rate >= 0.5) return { title: "Pas mal du tout", text: "Quelques idées reçues à corriger : les étudiants et les profs sont là pour ça pendant la JPO." };
+  return { title: "Plein de choses à découvrir", text: "C’est justement le but de la journée portes ouvertes : venez rencontrer l’équipe !" };
 }
 
 const RIGHT_REACTIONS = ["Bien vu !", "Exactement !", "Bravo !", "Dans le mille !", "Vous assurez !"];
@@ -159,7 +159,6 @@ export function TrueFalseQuiz() {
           role="img"
           aria-label={`Score : ${score} sur ${total}`}
         >
-          <span>{result.emoji}</span>
           <strong>
             {score}
             <small>/{total}</small>
@@ -213,7 +212,7 @@ export function TrueFalseQuiz() {
           })}
         </ol>
         <div className="tf-meta">
-          {streak >= 2 && <span className="tf-streak">🔥 {streak} d’affilée</span>}
+          {streak >= 2 && <span className="tf-streak">{streak} d’affilée</span>}
           <span className="tf-score">
             Score <strong>{score}</strong>
           </span>
@@ -250,7 +249,7 @@ export function TrueFalseQuiz() {
       ) : (
         <div className={correct ? "tf-feedback is-right" : "tf-feedback is-wrong"} role="status">
           <span className="tf-feedback__emoji" aria-hidden="true">
-            {correct ? "🎉" : "🤔"}
+            <Icon name={correct ? "check" : "close"} size={26} />
           </span>
           <div>
             <strong>

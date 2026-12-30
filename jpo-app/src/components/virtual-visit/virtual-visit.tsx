@@ -218,7 +218,7 @@ export function VirtualVisit() {
           </div>
 
           <div className="tour-tools">
-            <Link className="tour-tool" href="/itineraire" aria-label="Voir le plan d’accès" title="Plan d’accès">
+            <Link className="tour-tool" href="/itineraire" aria-label="Voir les adresses autour de l’IUT" title="Autour de l’IUT">
               <Icon name="map" size={18} />
             </Link>
             <button className="tour-tool" type="button" onClick={toggleFullscreen} aria-label="Plein écran" title="Plein écran">
@@ -284,7 +284,7 @@ export function VirtualVisit() {
             <h2>Envie de la voir en vrai ?</h2>
             <Link className="button button--mint" href="/itineraire">
               <Icon name="map" size={16} />
-              Préparer ma venue
+              Autour de l’IUT
             </Link>
             <Link className="button button--outline" href="/programme">
               <Icon name="calendar" size={16} />

@@ -16,6 +16,11 @@
   line-height: 1.6;
 }
 
+/* ----- Chasse aux bugs (accueil) : espace avant le bandeau du vrai ou faux ----- */
+#jeu-salle-317 {
+  padding-bottom: 64px;
+}
+
 /* ----- Vrai ou faux : bandeau de l'accueil ----- */
 .quiz-band {
   position: relative;
@@ -539,11 +544,6 @@
   position: relative;
 }
 
-.tf-ring span {
-  font-size: 30px;
-  line-height: 1;
-}
-
 .tf-ring strong {
   font-size: 46px;
   line-height: 1.1;
@@ -991,13 +991,16 @@
 .egg-toast-region {
   position: fixed;
   z-index: 410;
+  right: 16px;
   bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 16px;
+  display: grid;
+  justify-items: center;
   pointer-events: none;
 }
 
 .egg-toast {
+  border: 1px solid #8f8ad6;
   padding: 12px 20px;
   border-radius: 999px;
   color: #fff;
@@ -1005,7 +1008,8 @@
   box-shadow: 0 14px 30px #0c101440;
   font-size: 15px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.4;
+  text-align: center;
   animation: egg-toast-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1014,6 +1018,209 @@
     opacity: 0;
     transform: translateY(14px);
   }
+}
+
+/* « mmi » tapé au clavier : un bug traverse l'écran */
+.egg-bug {
+  position: fixed;
+  z-index: 400;
+  bottom: 90px;
+  left: 0;
+  color: var(--color-purple);
+  pointer-events: none;
+  animation: egg-bug-run 5s linear forwards;
+}
+
+.egg-bug svg {
+  transform: rotate(90deg);
+}
+
+@keyframes egg-bug-run {
+  from {
+    transform: translateX(-60px);
+  }
+
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+/* ----- Chasse aux indices : bugs cachés et carnet ----- */
+.hidden-clue {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.hidden-clue.is-found {
+  color: #fff;
+  background: var(--color-mint-dark);
+}
+
+.clue-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clue-open:hover {
+  color: #4fd1c5;
+}
+
+.clue-book {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 32px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 20px;
+  color: var(--color-ink);
+  background: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.clue-book::backdrop {
+  background: #0c1014b3;
+}
+
+.clue-book h2 {
+  margin: 0 40px 8px 0;
+  color: var(--color-purple);
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.clue-book p {
+  margin: 0;
+}
+
+.clue-book__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: #f3f1ea;
+  cursor: pointer;
+}
+
+.clue-book__list,
+.clue-book__secrets {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clue-book__list li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.clue-book__letter {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  color: #55536b;
+  background: #eae9f5;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.is-found .clue-book__letter {
+  color: #fff;
+  background: var(--color-mint-dark);
+}
+
+.clue-book__form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.clue-book__form > div {
+  display: flex;
+  gap: 10px;
+}
+
+.clue-book__form input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #77758c;
+  border-radius: 10px;
+  color: var(--color-ink);
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.clue-book__form > p {
+  min-height: 24px;
+  margin-top: 6px;
+  color: #b3261e;
+}
+
+.clue-book__reset {
+  padding: 4px 0;
+  border: 0;
+  color: var(--color-purple);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clue-book kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 6px;
+  border: 1px solid #77758c;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+}
+
+.hidden-clue:focus-visible,
+.clue-open:focus-visible,
+.clue-book :focus-visible {
+  outline: 3px solid var(--color-mint);
+  outline-offset: 2px;
 }
 
 /* Mode rétro : 5 clics sur le logo */

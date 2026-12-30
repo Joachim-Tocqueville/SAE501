@@ -288,7 +288,7 @@ function EndScreen({ summary, onReplay }: { summary: GameSummary; onReplay: () =
   return (
     <div className="runner__overlay runner__overlay--end">
       <span className="runner__tag">{won ? "Salle 212 atteinte !" : "Game over"}</span>
-      <h3>{won ? "Bienvenue en salle des jeux vidéo 🎮" : "Les bugs ont eu raison de vous…"}</h3>
+      <h3>{won ? "Bienvenue en salle des jeux vidéo" : "Les bugs ont eu raison de vous…"}</h3>
       <div className="runner__stats">
         <div>
           <strong>{summary.score}</strong>
@@ -311,7 +311,7 @@ function EndScreen({ summary, onReplay }: { summary: GameSummary; onReplay: () =
       </div>
 
       {sent === "done" ? (
-        <p className="runner__saved">Score enregistré ✔</p>
+        <p className="runner__saved">Score enregistré</p>
       ) : (
         <form className="runner__form" onSubmit={submit}>
           <label className="sr-only" htmlFor="runner-pseudo">

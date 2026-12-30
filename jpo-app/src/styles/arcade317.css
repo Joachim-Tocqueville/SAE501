@@ -136,6 +136,7 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
+  color: #fff;
   background: #1e1a5cb3;
   font-size: 16px;
   cursor: pointer;
@@ -319,23 +320,6 @@
   }
 }
 
-.arcade317__rules {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.arcade317__rules li {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #ffffff1f;
-}
-
 .arcade317 .arcade317__stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(440px, 100%);
@@ -379,11 +363,6 @@
 }
 
 @media (max-width: 700px) {
-  .arcade317__rules {
-    justify-content: center;
-    font-size: 12px;
-  }
-
   .arcade317__intro .arcade317__touchhint {
     display: block;
   }
