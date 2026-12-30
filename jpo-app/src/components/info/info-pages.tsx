@@ -81,7 +81,10 @@ function MentionsLegales() {
             ["Hébergeur du site", "Vercel Inc."],
             ["Adresse", "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis"],
             ["Contact", <>privacy@vercel.com · <External key="host-contact" href="https://vercel.com">vercel.com</External></>],
-            ["Serveur des inscriptions et base de données", <Todo key="host-back">hébergeur et adresse</Todo>],
+            ["Serveur des inscriptions", "Render Services, Inc., 525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis"],
+            ["Contact du serveur", <>privacy@render.com · <External key="host-back-contact" href="https://render.com">render.com</External></>],
+            ["Base de données", "TiDB Cloud, PingCAP (US), Inc., 440 N Wolfe Rd, Sunnyvale, CA 94085, États-Unis"],
+            ["Contact de la base", <>legal@pingcap.com · <External key="host-db-contact" href="https://www.pingcap.com">pingcap.com</External></>],
           ]}
         />
       </InfoSection>
