@@ -33,7 +33,7 @@ npm run dev
 
 Le site est disponible sur [http://localhost:3000](http://localhost:3000).
 
-### 3. Les mails (pour tester l’inscription)
+### 3. Les mails (tester l’inscription)
 
 Le mail de confirmation est envoyé sur le port 1025. Lancer [Mailpit](https://mailpit.axllent.org/) pour le recevoir, puis le lire sur [http://localhost:8025](http://localhost:8025).
 
